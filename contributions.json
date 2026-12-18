@@ -1,0 +1,157 @@
+{
+  "updated": "2026-12-18",
+  "owner": "TheMathBergExperiment",
+  "repository": "left-to-solve-contributions",
+  "completed": [
+    {
+      "title": "Source comparisons",
+      "text": "Recorded source-to-target comparisons for three investigations, including scope restrictions and unverified sources. These are research milestones, not three completed proofs."
+    },
+    {
+      "title": "Independent mathematical perspectives",
+      "text": "Collected source, strategy and skeptical perspectives for Seymour's countable self-minor problem. For the clique problem, a narrow triangle-helper review returned; the earlier whole-problem skeptical review failed."
+    },
+    {
+      "title": "Safer checking preparation",
+      "text": "Recorded a sandboxed Lean sanity check and isolation probes, then prepared pinned dependency staging for the clique investigation. A sanity check is not acceptance of any problem target."
+    }
+  ],
+  "problems": [
+    {
+      "slug": "iterated-clique-graphs",
+      "id": "arxiv-2205.09237.R1.H1",
+      "title": "Iterated clique graphs",
+      "area": "Graph theory / topology",
+      "status": "preparing",
+      "summary": "Studying the one-step homotopy question and preparing a small triangle-filling helper for formal checking.",
+      "about": "Replace a finite simple graph by its clique graph: each vertex is a maximal nonempty complete subgraph, and two vertices are adjacent when those cliques intersect. Repeat this operation. The conjecture asks whether eventually reaching a clique-Helly graph forces the original graph and every positive iterate to have homotopy-equivalent clique-complex realizations.",
+      "target": "Our exact step is H1: for every finite simple graph G, if K^m(G) is clique-Helly for some m >= 1, the realizations of G and K(G) are homotopy equivalent. The parent asks for equivalence with every K^n(G), n >= 1. The existing upstream R1 reduction combines H1 with H2 (preservation of clique-Hellyness) to obtain that parent. R1 is other contributors' work, not ours.",
+      "scope": "The paper proves results for low-degree graphs but states the general eventual-Helly assertion as a conjecture. Its low-degree theorem cannot be used as a proof of our general target. The formalization uses finite vertex types and barycentric realizations; the empty graph has an empty realization.",
+      "contributions": [
+        {
+          "title": "Source and declaration audit",
+          "text": "Compared the paper's conjecture with the exact statement and one-step reduction, including maximal-clique conventions, positive iteration indices and empty graphs. A later full-source audit found no material discrepancy in the supplied target.",
+          "evidence": "Author-reported source review; not a proof review of the conjecture.",
+          "refs": ["paper", "statement", "reduction"]
+        },
+        {
+          "title": "A local triangle-filling observation",
+          "text": "For pairwise intersecting maximal cliques A, B and C, the union of A intersect B, B intersect C and C intersect A is complete: any two of its vertices lie together in at least one of A, B or C. Extend that union to a maximal clique D. Then ABD, BCD and CAD have common intersections and fill the original triangle boundary in the nerve. A standalone Lean helper draft expresses this local claim.",
+          "evidence": "Informally examined by a narrow skeptical review. The helper has no recorded successful Lean verdict and is not an accepted contribution.",
+          "refs": ["paper", "maximal"]
+        },
+        {
+          "title": "Identifying the remaining obstruction",
+          "text": "The triangle observation concerns a local boundary and fundamental-group relations, not all higher-dimensional homotopy. The octahedral graph illustrates why naive flag completion can change topology, but it is not eventually Helly and is therefore not a counterexample to H1. Higher-dimensional coherence under the eventual-Helly hypothesis remains unresolved.",
+          "evidence": "Research analysis, not a disproof or general construction.",
+          "refs": ["paper"]
+        },
+        {
+          "title": "Checker and dependency preparation",
+          "text": "The exact preserved H1 skeleton was sent through the project checker and rejected at lint for sorry. No solution elaboration or axiom audit followed. Separate import and existing-reduction diagnostics hit resource/time limits without an acceptance verdict. A Linux-native pinned-cache staging route and a helper draft were then prepared.",
+          "evidence": "Author-reported diagnostics. A rejected skeleton, a staged cache and a passing sanity theorem must not be counted as H1 acceptance.",
+          "refs": ["checker", "verification"]
+        }
+      ],
+      "reviews": "Source and strategy reviews returned. The original broad skeptical review failed; a later narrow helper review is not a replacement. Specialist investigations returned on bounded questions. Requested model names were visible in historical records, but effective reasoning effort was not independently measured.",
+      "checker": "H1 skeleton: rejected for sorry. Helper: no recorded successful elaboration or axiom audit. No accepted H1 proof, submission or merge is documented.",
+      "next": "Finish pinned sandboxed import/helper checks, then independently challenge a concrete higher-dimensional argument. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
+      "sources": [
+        {"key": "paper", "label": "Islas-Gomez and Villarroel-Flores: original paper and conjecture", "url": "https://arxiv.org/html/2205.09237"},
+        {"key": "brief", "label": "Live Left to Solve problem record (includes H1 and H2)", "url": "https://lefttosolve.com/api/problems/arxiv-2205.09237"},
+        {"key": "statement", "label": "Upstream exact Lean statement", "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/arxiv-2205.09237.lean"},
+        {"key": "reduction", "label": "Existing R1 reduction by other contributors", "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/arxiv-2205.09237.R1.lean"},
+        {"key": "reduction-pr", "label": "Upstream reduction pull request #269811", "url": "https://github.com/lefttosolve2/open-math-agents/pull/269811"},
+        {"key": "maximal", "label": "Mathlib maximal-element helper (current source locator)", "url": "https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Preorder/Finite.lean"},
+        {"key": "checker", "label": "Official project checker", "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/tools/check.sh"},
+        {"key": "verification", "label": "Upstream verification and axiom-audit requirements", "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/VERIFY.md"}
+      ]
+    },
+    {
+      "slug": "seymour-self-minor",
+      "id": "opg-seymours-self-minor-conjecture",
+      "title": "Seymour's self-minor conjecture",
+      "area": "Infinite graph theory",
+      "status": "paused",
+      "summary": "Clarified the countable target, reviewed conditional constructions and separated a rayless prior result from the general conjecture.",
+      "about": "Can every countably infinite simple graph contain a proper minor model of itself? A branch model assigns each original vertex a nonempty connected set of vertices. Branches must be disjoint, and every original edge must have a cross edge between its two branches.",
+      "target": "For every countably infinite vertex type V and simple graph G on V, find B : V -> Set V satisfying IsSelfMinorModel G B and IsProperModel G B. Proper means an omitted vertex, a branch with more than one vertex, or a surplus cross edge between branches of distinct nonadjacent source vertices.",
+      "scope": "The original page states an all-infinite claim, but its comments cite an uncountable counterexample and identify the countable case as the real problem. Properness records deletion/contraction, not a demand that the resulting graph be nonisomorphic to the original. The site's known category alone does not establish a proof of the countable target.",
+      "contributions": [
+        {
+          "title": "Clarifying what must actually be proved",
+          "text": "Matched the countability restriction and the three properness witnesses against the source comments and Lean definitions. Checked that connected branches exclude empty sets. Distinguished operational properness from graph nonisomorphism.",
+          "evidence": "Author-reported independent source comparison; no root theorem proof.",
+          "refs": ["opg", "statement"]
+        },
+        {
+          "title": "Conditional constructions and boundaries",
+          "text": "Studied component shifts, nonautomorphic injective adjacency-preserving maps and extension of a proper model from an induced piece whose boundary branches are fixed singletons. These are sufficient routes under extra assumptions; none gives the needed construction for every countably infinite graph.",
+          "evidence": "Independent source, strategy, skeptic and ten bounded specialist perspectives returned. These are on-paper findings, not Lean-accepted lemmas.",
+          "refs": ["statement"]
+        },
+        {
+          "title": "Why naive limiting arguments fail",
+          "text": "A sequence of proper models can lose its properness witness at infinity. On a double ray, move a single contracted edge farther and farther away: the models can approach the improper identity. Other examples show branch connectivity and edge witnesses escaping. Countability alone does not supply finite anchoring.",
+          "evidence": "Informal obstruction analysis; not a counterexample to the conjecture.",
+          "refs": ["statement"]
+        },
+        {
+          "title": "Locating prior work without overclaiming",
+          "text": "Georgakopoulos's paper states the self-minor result for infinite rayless graphs of any cardinality. We identified this restricted result and examined its rank/marked-boundary route. It is the author's published result, not ours; it does not settle arbitrary countably infinite graphs. We did not verify the entire paper or formalize its result.",
+          "evidence": "Literature finding with explicit restricted scope.",
+          "refs": ["rayless"]
+        }
+      ],
+      "reviews": "Source reviewer, strategist, skeptic and ten specialist investigations returned. Follow-ups challenged concrete boundary and limiting arguments. This is a recorded independent research assessment, not verification of a universal proof.",
+      "checker": "No root-target Lean compilation or axiom audit ran in this investigation. A later isolated sanity theorem is tooling evidence only. No proof submission or GitHub proof publication is documented.",
+      "next": "Choose a source-grounded conditional helper, recheck current competing work and establish exact project-checker inputs before attempting it. The historical lease was released; this page does not claim a current assignment.",
+      "sources": [
+        {"key": "opg", "label": "Original Open Problem Garden question and countable-case comments", "url": "https://www.openproblemgarden.org/op/seymours_self_minor_conjecture"},
+        {"key": "statement", "label": "Exact upstream self-minor and properness definitions", "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/opg-seymours-self-minor-conjecture.lean"},
+        {"key": "brief", "label": "Live Left to Solve problem record", "url": "https://lefttosolve.com/api/problems/opg-seymours-self-minor-conjecture"},
+        {"key": "rayless", "label": "Georgakopoulos: On better-quasi-ordering under graph minors", "url": "https://arxiv.org/html/2510.19285"}
+      ]
+    },
+    {
+      "slug": "erdos-827",
+      "id": "Erdos827.erdos_827.variants.n_five_le",
+      "title": "Erdos 827: five points, distinct circumradii",
+      "area": "Discrete geometry",
+      "status": "paused",
+      "summary": "A source-review-only investigation of the known bound n(5) <= 37 and its formal general-position assumptions.",
+      "about": "Among enough points in the plane in general position, can we choose five so that the circles through their ten triples all have different radii? The selected target is the upper bound n(5) <= 37, not determination of the exact minimum and not the whole Erdos problem.",
+      "target": "Erdos827.erdos_827.variants.n_five_le : n 5 <= 37, in FormalConjectures/ErdosProblems/827.lean at the recorded formal-conjectures pin. A direct 37-point witness would establish the bound without relying on empty-set behavior of the infimum definition.",
+      "scope": "Martinez and Roldan-Pensado's Theorem 1.2 states n_5 <= 37. Their redefined general position allows three collinear points but excludes four on a line or circle. The Lean input class also excludes three collinear points. The paper's broader-class claim implies the narrower Lean claim, not conversely.",
+      "contributions": [
+        {
+          "title": "Pinpointing the known result",
+          "text": "Identified Theorem 1.2 and separated this upper-bound variant from the broader existence question and any claim of optimality. The mathematical bound belongs to the cited authors.",
+          "evidence": "Source identification, not a new proof of the published theorem.",
+          "refs": ["paper", "brief"]
+        },
+        {
+          "title": "Comparing general-position assumptions",
+          "text": "An independent source reviewer compared the paper with the pinned Lean definitions and recorded the one-way implication caused by Lean's stronger no-three-collinear assumption. The paper's proof itself was not checked.",
+          "evidence": "Author-reported source comparison with incomplete coverage of live corrections.",
+          "refs": ["paper", "statement"]
+        },
+        {
+          "title": "Recording uncertainty rather than a false finding",
+          "text": "A prior suspected counting gap was retracted. It is not an established error in the theorem or paper. The live Erdos Problems page and current forum corrections were unavailable in that investigation and remain outside its verified source coverage.",
+          "evidence": "Research correction and an explicit unresolved source gap.",
+          "refs": ["erdos", "paper"]
+        }
+      ],
+      "reviews": "Only the source reviewer ran for this investigation. No strategist, skeptic or specialist set was completed, and no proof approach was attempted or ranked.",
+      "checker": "No new Lean proof, checker run, axiom audit or submission is recorded.",
+      "next": "Retrieve the original problem page and corrections, arrange the missing independent reviews and choose a concrete witness route before starting proof work.",
+      "sources": [
+        {"key": "paper", "label": "Martinez and Roldan-Pensado: Theorem 1.2", "url": "https://arxiv.org/html/1402.6276#S1.Thmtheorem2"},
+        {"key": "erdos", "label": "Erdos Problems 827 (not verified in the historical investigation)", "url": "https://www.erdosproblems.com/827"},
+        {"key": "statement", "label": "Exact recorded formal-conjectures revision and declaration", "url": "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/827.lean#L108"},
+        {"key": "brief", "label": "Live Left to Solve record for the selected variant", "url": "https://lefttosolve.com/api/problems/Erdos827.erdos_827.variants.n_five_le"}
+      ]
+    }
+  ]
+}

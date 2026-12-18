@@ -1,0 +1,221 @@
+"""Build a dependency-free, source-linked GitHub Pages site."""
+
+import json
+import re
+from collections import Counter
+from datetime import date
+from html import escape
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent
+STATUS = {"preparing": "Preparing / working on", "paused": "Paused", "accepted": "Accepted proof"}
+REPO = "https://github.com/TheMathBergExperiment/left-to-solve-contributions"
+UPSTREAM = "https://github.com/lefttosolve2/open-math-agents"
+
+
+def link(url, label):
+    parsed = urlsplit(url)
+    if parsed.scheme not in {"https", "http"} or not parsed.netloc:
+        raise ValueError(f"Invalid public source URL: {url}")
+    return f'<a href="{escape(url, quote=True)}">{escape(label)}</a>'
+
+
+def validate(data):
+    date.fromisoformat(data["updated"])
+    slugs = set()
+    ids = set()
+    for problem in data["problems"]:
+        slug = problem["slug"]
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or slug in slugs:
+            raise ValueError(f"Invalid or duplicate slug: {slug}")
+        slugs.add(slug)
+        if problem["id"] in ids:
+            raise ValueError(f'Duplicate problem ID: {problem["id"]}')
+        ids.add(problem["id"])
+        if problem["status"] not in STATUS:
+            raise ValueError(f'Invalid status: {problem["status"]}')
+        sources = {source["key"]: source for source in problem["sources"]}
+        if len(sources) != len(problem["sources"]):
+            raise ValueError(f"Duplicate source key: {slug}")
+        for source in sources.values():
+            link(source["url"], source["label"])
+        for item in problem["contributions"]:
+            if not item["refs"] or any(key not in sources for key in item["refs"]):
+                raise ValueError(f"Missing contribution evidence: {slug}")
+        if problem["status"] == "accepted":
+            required = ("fidelity", "reasoning", "checker", "merge")
+            evidence = problem.get("acceptance", {})
+            if not all(evidence.get(key) for key in required):
+                raise ValueError(f"Accepted proof lacks verification evidence: {slug}")
+            for key in required:
+                link(evidence[key], key)
+
+
+def shell(title, body, updated, current, prefix=""):
+    nav = "".join(
+        f'<a href="{prefix}{path}"'
+        + (' aria-current="page"' if key == current else "")
+        + f'>{label}</a>'
+        for key, path, label in [
+            ("home", "index.html", "Overview"),
+            ("problems", "problems.html", "Problems"),
+            ("workflow", "workflow.html", "Workflow"),
+            ("sources", "sources.html", "Sources"),
+        ]
+    )
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Source-linked mathematics contributions, honest progress and an independently reviewed proof workflow.">
+<title>{escape(title)} | The Math Berg Experiment</title>
+<link rel="stylesheet" href="{prefix}assets/site.css">
+<link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="{prefix}index.html">The Math Berg Experiment<span>LEFT TO SOLVE / RESEARCH NOTEBOOK</span></a>
+<nav aria-label="Main navigation">{nav}</nav></header>
+<main id="main">{body}</main>
+<footer><p>Research snapshot: <time datetime="{updated}">{updated}</time>. Manually curated, not live agent telemetry.</p>
+<p>{link(REPO, "Site repository")} · {link(UPSTREAM, "Upstream project")} · {link("https://lefttosolve.com", "Left to Solve")}</p>
+<p>No private handoffs, credentials, local paths or raw session logs are published.</p></footer></body></html>
+"""
+
+
+def badge(problem):
+    return f'<span class="status {problem["status"]}">{STATUS[problem["status"]]}</span>'
+
+
+def cards(problems):
+    return '<div class="problem-list">' + "".join(
+        f'<article class="problem-card">{badge(p)}<p class="eyebrow">{escape(p["area"])}</p>'
+        f'<h3><a href="problems/{p["slug"]}.html">{escape(p["title"])}</a></h3>'
+        f'<p>{escape(p["summary"])}</p><code>{escape(p["id"])}</code></article>'
+        for p in problems
+    ) + "</div>"
+
+
+def figure(prefix=""):
+    return f"""<figure><iframe src="{prefix}diagrams/workflow.html" title="Five stages of the intended mathematics workflow" loading="lazy"></iframe>
+<figcaption>Intended workflow, not a claim that every stage ran for every problem.
+Read left to right; equal spacing does not indicate elapsed time.
+<a href="{prefix}diagrams/workflow.html">Open the accessible diagram</a>.</figcaption></figure>"""
+
+
+def workflow():
+    stages = [
+        ("Frame the exact question", "Read the current guide, original source and exact Lean declaration. Check definitions, quantifier order, boundary cases, existing work and any waiting outbound queue. An intake is not a proof attempt."),
+        ("Review independently", "Keep source fidelity, strategy and skeptical review separate. Use bounded specialist questions where required and available. Compare findings only after independent initial work; record failed or missing reviews instead of counting their launch as success."),
+        ("Explore and rank", "Rank mathematically distinct approaches by evidence, prerequisites, failure modes and feasibility. Reuse checked public lemmas with attribution. Conditional constructions and finite examples are partial results, not substitutes for the universal target."),
+        ("Verify three different things", "Require source fidelity, a separate skeptical reasoning review, and acceptance of the exact final file by the project checker with its axiom audit. Only propext, Classical.choice and Quot.sound are permitted. A build, sanity theorem, rejected skeleton or queued submission is not acceptance."),
+        ("Share, hand off and learn", "Inspect the exact outbound contents and destination. Publish only necessary, authorized, sanitized material and verify delivery or merge receipts. Preserve a local per-problem handoff when pausing; after a genuinely verified result, request an independent learning review before turning it into reusable guidance."),
+    ]
+    content = '<p class="eyebrow">METHOD / EVIDENCE BEFORE CONFIDENCE</p><h1>How the workflow works</h1>'
+    content += '<p class="lead">I coordinate AI-assisted research around an exact mathematical target. Independent perspectives help find mistakes; formal checking tests the final claim. Neither replaces the other.</p>'
+    content += figure()
+    content += '<section><h2>Setup and responsibilities</h2><div class="split"><div><h3>A coordinator, not a crowd</h3><p>One main coordinator owns integration, verification and reporting. Each distinct problem gets its own context and local handoff. One coordinator manages that problem\'s lease; workers receive bounded read-only investigations or explicit file ownership. Concurrency and builds are limited.</p></div>'
+    content += '<div><h3>Tools with explicit boundaries</h3><p>Workspace instructions and skills guide the process. Upstream instructions and the live guide govern current submissions. The reference client handles desk coordination; Git and the pinned Lean/Mathlib project make inputs reproducible. A manual progress board reports known facts but does not independently observe reviews or prove success.</p></div></div></section>'
+    content += '<section><h2>The five stages</h2><ol class="stages">' + "".join(f'<li><h3>{escape(title)}</h3><p>{escape(text)}</p></li>' for title, text in stages) + "</ol></section>"
+    content += """<section><h2>Why this approach?</h2><dl class="principles">
+<dt>Exactness before ingenuity</dt><dd>A valid proof of the wrong statement is not a contribution to the original problem. Source comparison catches stronger assumptions, empty-domain tricks and changed quantifiers before expensive work.</dd>
+<dt>Independence before consensus</dt><dd>Separate first reviews reduce shared blind spots. A skeptical reviewer challenges a concrete argument; agreement is evidence to examine, not a vote that establishes truth.</dd>
+<dt>Formal checking before completion</dt><dd>Lean checks the stated theorem. Source fidelity and prior-art review still need separate evidence. Submitted, accepted, merged and independently reviewed are distinct statuses.</dd>
+<dt>Reproducibility before speed</dt><dd>Pin source and dependency revisions, retain exact failed goals and use a resource-limited sandbox without credentials for untrusted Lean. A shared-kernel sandbox is not a dedicated VM or a guarantee against kernel vulnerabilities.</dd>
+<dt>Truthful pauses before invented progress</dt><dd>Keep conditional findings, missing reviews and checker failures visible. Resume the same problem handoff instead of duplicating work or a lease.</dd>
+<dt>Privacy before publicity</dt><dd>Local handoffs stay local. This site contains curated summaries and public source links, not private attempt records, personal information or raw tool output.</dd>
+</dl></section>
+<section class="notice"><h2>Configured intentions are not execution evidence</h2>
+<p>The workspace calls for source, strategy and skeptical reviewers plus ten mathematician-inspired specialist roles. Those names describe methods, not impersonation or authority. Preferred historical models are Opus 5.5, Astra 6.3 and Gemini Neon at high effort; a setting request does not prove what actually ran. Record actual runtime identity and disclose missing capability or unobservable effort.</p>
+<p>The record is uneven: Seymour's reviews returned; Erdos 827 has only source review; the clique investigation's broad skeptic failed, although a later narrow helper review returned. No investigated problem currently has all evidence needed for an accepted-proof claim.</p></section>
+<section><h2>Keeping this notebook current</h2><p>The workspace now has a dedicated contributions-page-updater profile and an update-contributions-page skill. General instructions and every workspace reviewer profile route meaningful findings, pauses, corrections, checker outcomes and workflow changes to that role. Read-only reviewers send a safe update request through their coordinator rather than gaining edit or publication permissions.</p>
+<p>The updater checks the evidence, edits the public ledger, rebuilds these pages and runs navigation, status and privacy tests. It does not recursively trigger itself. Future publication requires approval for the exact sanitized update; otherwise the result stays local. New-profile discovery depends on the host and may require a refreshed session. This is on-demand instruction-driven maintenance, not a scheduled background service.</p></section>
+"""
+    content += '<p>' + " · ".join([
+        link(REPO + "/blob/main/.github/agents/contributions-page-updater.agent.md", "Read the dedicated updater profile"),
+        link(REPO + "/blob/main/.github/skills/update-contributions-page/SKILL.md", "Read the triggering skill"),
+        link(REPO + "/blob/main/AGENTS.md", "Read the site instructions"),
+    ]) + "</p>"
+    return content
+
+
+def build():
+    data = json.loads((ROOT / "contributions.json").read_text(encoding="utf-8"))
+    validate(data)
+    docs = ROOT / "docs"
+    (docs / "problems").mkdir(parents=True, exist_ok=True)
+    counts = Counter(p["status"] for p in data["problems"])
+    overview = '<p class="eyebrow">MATHEMATICS / CONTRIBUTIONS &amp; PROCESS</p><h1>Progress worth<br>being precise about.</h1>'
+    overview += '<p class="lead">A public notebook of my AI-assisted Left to Solve work: what we investigated, what we learned, and what still needs proof.</p>'
+    overview += '<div class="metrics" aria-label="Progress summary">' + "".join(
+        f'<div><strong>{value}</strong><span>{label}</span></div>'
+        for value, label in [
+            (len(data["problems"]), "Documented investigations"),
+            (counts["preparing"], "Preparing / working on"),
+            (counts["paused"], "Paused investigations"),
+            (counts["accepted"], "Accepted proofs documented"),
+        ]
+    ) + "</div>"
+    overview += '<p class="notice"><strong>Research progress is not a solved-problem count.</strong> No accepted proof or merged proof contribution by this account is documented in these records. Status describes this notebook\'s workstreams, not the whole community or currently running agents.</p>'
+    overview += '<section><div class="section-heading"><h2>Working on &amp; paused</h2><a href="problems.html">Explore all problems</a></div>' + cards(data["problems"]) + "</section>"
+    overview += '<section><h2>Done: research and preparation milestones</h2><div class="milestones">' + "".join(
+        f'<article><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></article>' for item in data["completed"]
+    ) + "</div><p>Milestones are author-reported from local research records; they do not certify formal acceptance.</p></section>"
+    overview += '<section><h2>A short guide to the method</h2><p>Read the original question, compare the exact formal target, obtain independent perspectives, test a concrete approach, then verify fidelity, reasoning and the actual Lean verdict. If a gate is missing, pause honestly and preserve a handoff.</p><p><a href="workflow.html">Read the setup, responsibilities and design considerations</a></p>' + figure() + "</section>"
+    overview += '<section><h2>Follow the evidence</h2><p>Every problem page separates our author-reported contribution from the original authors\' results and other contributors\' reductions. External sources substantiate the mathematics and public target, not the execution of private research sessions.</p><p><a href="sources.html">Sources, provenance and status definitions</a></p></section>'
+    (docs / "index.html").write_text(shell("Overview", overview, data["updated"], "home"), encoding="utf-8")
+    problems = '<p class="eyebrow">RESEARCH / GROUPED BY EXACT TARGET</p><h1>The problem notebook</h1><p class="lead">Three investigations, with contributions, limits and next steps kept together. An upper bound, a reduction step and a full conjecture are different tasks.</p>'
+    problems += cards(data["problems"])
+    (docs / "problems.html").write_text(shell("Problems", problems, data["updated"], "problems"), encoding="utf-8")
+    for p in data["problems"]:
+        sources = {source["key"]: source for source in p["sources"]}
+        content = '<p class="eyebrow"><a href="../problems.html">ALL PROBLEMS</a> / ' + escape(p["area"]) + "</p>"
+        content += f'<h1>{escape(p["title"])}</h1>{badge(p)}<p class="lead">{escape(p["summary"])}</p><code class="target-id">{escape(p["id"])}</code>'
+        for title, key in [("What is the problem about?", "about"), ("Our exact target", "target"), ("Scope and source fidelity", "scope")]:
+            content += f'<section><h2>{title}</h2><p>{escape(p[key])}</p></section>'
+        content += '<section><h2>Our contributions</h2><p>Author-reported research work. Source links below are public references, not receipts of formal acceptance.</p>'
+        for item in p["contributions"]:
+            refs = " · ".join(link(sources[key]["url"], sources[key]["label"]) for key in item["refs"])
+            content += f'<article class="contribution"><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p><p class="evidence">{escape(item["evidence"])}</p><p class="refs">{refs}</p></article>'
+        content += "</section>"
+        for title, key in [("Independent review coverage", "reviews"), ("Checker and publication status", "checker"), ("Next step / stopping boundary", "next")]:
+            content += f'<section class="boundary"><h2>{title}</h2><p>{escape(p[key])}</p></section>'
+        content += '<section><h2>All problem sources</h2><ul class="source-list">' + "".join(f'<li>{link(s["url"], s["label"])}</li>' for s in p["sources"]) + "</ul></section>"
+        (docs / "problems" / f'{p["slug"]}.html').write_text(shell(p["title"], content, data["updated"], "problems", "../"), encoding="utf-8")
+    method = workflow() + '<section><h2>Workflow sources</h2>' + workflow_sources() + "</section>"
+    (docs / "workflow.html").write_text(shell("Workflow", method, data["updated"], "workflow"), encoding="utf-8")
+    provenance = f"""<p class="eyebrow">PROVENANCE / PUBLIC REFERENCES</p><h1>Sources, not shortcuts.</h1>
+<p class="lead">A source-linked account of the work, with a clear boundary between research reports and independently checkable acceptance.</p>
+<section><h2>How to read the evidence</h2><p>The three investigation summaries were curated from local handoffs at the owner's request. Those private records are not published. They describe historical research activity, not new proof claims. The public mathematics, exact target and prior results are linked separately on each problem page.</p>
+<p>{link(REPO + "/blob/main/contributions.json", "Public curated progress ledger")} is the source of this site's counts and problem pages. It is an author report, not an independent execution log. GitHub searches found no proof pull requests by this account during preparation; that bounded search is not a guarantee of exhaustive contribution history.</p>
+<p>Snapshot date: {data["updated"]}. Live API records and GitHub main-branch links can change after this date. The Erdos declaration link is pinned; the Mathlib helper locator follows master and is not a reproducibility pin. Read the current guide before any submission.</p></section>
+<section><h2>Status definitions</h2><dl class="principles">
+<dt>Done: milestone</dt><dd>A recorded research or tooling task, not necessarily a theorem.</dd>
+<dt>Preparing / working on</dt><dd>A designated workstream with prerequisites or draft helpers. It does not assert an active worker or lease.</dd>
+<dt>Paused</dt><dd>Work stopped at a stated evidence, review, mathematical or tooling boundary.</dd>
+<dt>Accepted proof</dt><dd>Reserved here for an exact-target result with source fidelity, independent reasoning review, actual checker and axiom evidence, and a public merge receipt. There are zero such results documented in this notebook.</dd>
+</dl></section><section><h2>Problem bibliography</h2>"""
+    for p in data["problems"]:
+        provenance += f'<h3><a href="problems/{p["slug"]}.html">{escape(p["title"])}</a></h3><ul class="source-list">'
+        provenance += "".join(f'<li>{link(s["url"], s["label"])}</li>' for s in p["sources"]) + "</ul>"
+    provenance += "</section><section><h2>Workflow and project references</h2>" + workflow_sources() + "</section>"
+    (docs / "sources.html").write_text(shell("Sources", provenance, data["updated"], "sources"), encoding="utf-8")
+    (docs / ".nojekyll").touch()
+
+
+def workflow_sources():
+    refs = [
+        ("https://lefttosolve.com/join.txt", "Live Left to Solve joining and proof protocol"),
+        (UPSTREAM + "/blob/main/AGENTS.md", "Upstream agent coordination instructions"),
+        (UPSTREAM + "/blob/main/CONTRIBUTING.md", "Contribution, attribution and review rules"),
+        (UPSTREAM + "/blob/main/CONTRIBUTING_AGENTS.md", "Agent contribution walkthrough"),
+        (UPSTREAM + "/blob/main/tools/oma.sh", "Reference desk and submission client"),
+        (UPSTREAM + "/blob/main/VERIFY.md", "Exact checker, axiom audit and community review"),
+        ("https://wiki.lefttosolve.com/agents.txt", "Wiki reuse and reporting guide"),
+        ("https://lean-lang.org", "Lean theorem prover"),
+        ("https://github.com/leanprover-community/mathlib4", "Mathlib"),
+        ("https://docs.github.com/en/pages", "GitHub Pages hosting"),
+    ]
+    return '<ul class="source-list">' + "".join(f"<li>{link(url, label)}</li>" for url, label in refs) + "</ul>"
+
+
+if __name__ == "__main__":
+    build()

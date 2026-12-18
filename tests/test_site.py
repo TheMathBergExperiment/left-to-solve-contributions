@@ -15,9 +15,13 @@ class Page(HTMLParser):
         self.targets = []
         self.ids = set()
         self.headings = 0
+        self.open_sections = []
+        self.section_errors = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "section":
+            self.open_sections.append(tag)
         if "id" in attrs:
             self.ids.add(attrs["id"])
         if tag == "h1":
@@ -25,6 +29,13 @@ class Page(HTMLParser):
         for attr in ("href", "src"):
             if attr in attrs:
                 self.targets.append(attrs[attr])
+
+    def handle_endtag(self, tag):
+        if tag == "section":
+            if self.open_sections:
+                self.open_sections.pop()
+            else:
+                self.section_errors.append("closing section without an open section")
 
 
 class SiteTests(unittest.TestCase):
@@ -54,6 +65,58 @@ class SiteTests(unittest.TestCase):
                 if parsed.fragment:
                     self.assertIn(parsed.fragment, pages[resolved].ids, (path, target))
 
+    def test_workflow_section_tags_are_balanced(self):
+        path = build.ROOT / "docs" / "workflow.html"
+        page = Page()
+        page.feed(path.read_text(encoding="utf-8"))
+        self.assertEqual(page.section_errors, [], path)
+        self.assertEqual(page.open_sections, [], path)
+
+    def test_shared_state_safety_is_qualified_and_rendered(self):
+        safety = self.data["workflow_safety"]
+        page = (build.ROOT / "docs" / "workflow.html").read_text(encoding="utf-8")
+        for phrase in ("limited synthetic shared-state safety observations",
+                       "not live incidents or an end-to-end safety evaluation",
+                       "not evidence that safeguards ran"):
+            self.assertIn(phrase, safety["text"])
+            self.assertIn(phrase, page)
+        for phrase in ("batch-lock function", "Git Bash process ID", "open descriptor",
+                       "stale descriptor", "lease ID", "private path"):
+            self.assertNotIn(phrase, safety["text"])
+            self.assertNotIn(phrase, page)
+
+    def test_ready_contribution_sharing_policy_is_rendered(self):
+        sharing = self.data["workflow_sharing"]
+        page = (build.ROOT / "docs" / "workflow.html").read_text(encoding="utf-8")
+        for phrase in ("authorized ready contribution", "verify receipt before starting another problem",
+                       "a queued batch is not a receipt", "preserve the handoff and report the blocker",
+                       "authorized, sanitized material"):
+            self.assertIn(phrase, sharing)
+            self.assertIn(phrase, page)
+
+    def test_live_protocol_and_axiom_boundary_are_visible(self):
+        verification = self.data["workflow_verification"]
+        page = (build.ROOT / "docs" / "workflow.html").read_text(encoding="utf-8")
+        for phrase in ("source fidelity", "separate skeptical reasoning review",
+                       "Lean acceptance of the exact final file", "propext",
+                       "Classical.choice", "Quot.sound"):
+            self.assertIn(phrase, verification)
+            self.assertIn(phrase, page)
+        self.assertIn('href="https://lefttosolve.com/join.txt"', page)
+
+    def test_erdos_chronology_and_root_target_boundary(self):
+        problem = next(p for p in self.data["problems"] if p["id"] == "Erdos827.erdos_827.variants.n_five_le")
+        self.assertEqual(problem["status"], "paused")
+        self.assertIn("only figures 36 and 3. It did not assess the counting argument, distinctness claims, or proof of Theorem 1.2", problem["summary"])
+        earlier, later = problem["contributions"][2:4]
+        self.assertIn("Earlier", earlier["text"])
+        self.assertIn("After the earlier source review", later["text"])
+        self.assertIn("did not assess the counting argument", later["text"])
+        self.assertIn("adds only a nested-step proof file", later["evidence"])
+        self.assertIn("No exact-root-target Lean proof", problem["checker"])
+        self.assertIn("https://lefttosolve.com/api/problems/Erdos827.erdos_827.variants.n_five_le",
+                      [source["url"] for source in problem["sources"]])
+
     def test_progress_counts_and_exact_targets(self):
         home = (build.ROOT / "docs" / "index.html").read_text(encoding="utf-8")
         self.assertIn("<strong>4</strong><span>Documented investigations", home)
@@ -72,7 +135,30 @@ class SiteTests(unittest.TestCase):
         self.assertIn("not required to be at most d", problem["target"])
         self.assertIn("neither a proof nor a refutation", problem["contributions"][2]["text"])
         self.assertIn("Nine other specialists did not run", problem["reviews"])
+        self.assertNotIn("missing specialist coverage", problem["next"])
         self.assertIn("No solution, Lean run", problem["checker"])
+        self.assertIn("equivalent to the conjunction of Conjectures B1 and B2", problem["scope"])
+        self.assertIn("Theorem 1.4", problem["scope"])
+        self.assertIn("does not settle Conjecture A", problem["contributions"][1]["text"])
+        self.assertIn("author-reported informal argument", problem["contributions"][2]["text"])
+        self.assertIn("not independently established", problem["contributions"][2]["evidence"])
+        sources = {source["key"]: source["url"] for source in problem["sources"]}
+        self.assertEqual(sources["proof-file"],
+                         "https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/arxiv-2309.16252.R7.H1.lean")
+        self.assertNotIn("statement", sources)
+        self.assertNotIn("reduction", sources)
+        self.assertIn("Theorem 1.4 on Conjecture B1", problem["sources"][1]["label"])
+        self.assertIn("R7.H1 proof file", problem["sources"][2]["label"])
+        self.assertIn("not pinned", problem["sources"][2]["label"])
+        self.assertIn("formal statement and reduction source paths are not independently verified",
+                      problem["contributions"][0]["evidence"])
+        self.assertIn("not evidence that the root target was accepted", problem["checker"])
+
+    def test_specialists_are_relevance_based_not_a_blanket_gate(self):
+        page = (build.ROOT / "docs" / "workflow.html").read_text(encoding="utf-8")
+        self.assertIn("source fidelity, strategy and skeptical review separate and mandatory", page)
+        self.assertIn("Specialist perspectives are used when relevant", page)
+        self.assertIn("configured roles or requested settings do not prove work was performed", page)
 
     def test_rejects_false_acceptance_and_missing_sources(self):
         data = copy.deepcopy(self.data)

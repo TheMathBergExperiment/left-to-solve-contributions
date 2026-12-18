@@ -148,13 +148,13 @@ def filters(categories=None, contributions=False):
 </div><p data-empty hidden>No matching {noun}. Try another search or reset the filters.</p>"""
 
 
-def workflow():
+def workflow(data):
     stages = [
         ("Frame the exact question", "Read the current guide, original source and exact Lean declaration. Check definitions, quantifier order, boundary cases, existing work and any waiting outbound queue. An intake is not a proof attempt."),
-        ("Review independently", "Keep source fidelity, strategy and skeptical review separate. Use bounded specialist questions where required and available. Compare findings only after independent initial work; record failed or missing reviews instead of counting their launch as success."),
+        ("Review independently", "Keep source fidelity, strategy and skeptical review separate and mandatory. Use bounded specialist questions when they add a relevant perspective. Compare findings only after independent initial work; record failed or missing reviews instead of counting their launch as success."),
         ("Explore and rank", "Rank mathematically distinct approaches by evidence, prerequisites, failure modes and feasibility. Reuse checked public lemmas with attribution. Conditional constructions and finite examples are partial results, not substitutes for the universal target."),
-        ("Verify three different things", "Require source fidelity, a separate skeptical reasoning review, and acceptance of the exact final file by the project checker with its axiom audit. Only propext, Classical.choice and Quot.sound are permitted. A build, sanity theorem, rejected skeleton or queued submission is not acceptance."),
-        ("Share, hand off and learn", "Inspect the exact outbound contents and destination. Publish only necessary, authorized, sanitized material and verify delivery or merge receipts. Preserve a local per-problem handoff when pausing; after a genuinely verified result, request an independent learning review before turning it into reusable guidance."),
+        ("Verify three different things", data["workflow_verification"]),
+        ("Share, hand off and learn", data["workflow_sharing"]),
     ]
     content = '<p class="eyebrow">METHOD / EVIDENCE BEFORE CONFIDENCE</p><h1>How the workflow works</h1>'
     content += '<p class="lead">I coordinate AI-assisted research around an exact mathematical target. Independent perspectives help find mistakes; formal checking tests the final claim. Neither replaces the other.</p>'
@@ -164,7 +164,8 @@ def workflow():
     content += '<section id="example"><h2>A real investigation, step by step</h2><p>The current ledger reports source comparisons and a locally checked triangle helper. That limited helper check did not establish H1 or project acceptance. The procedure below makes the stopping boundary explicit.</p>' + figure("clique-procedure", "Representative procedure: iterated clique graphs / H1.") + '<p><a href="problems/iterated-clique-graphs.html">Read the contribution, source links and remaining obligations</a></p></section>'
     content += '<section id="setup"><h2>Setup and responsibilities</h2><div class="split"><div><h3>A coordinator, not a crowd</h3><p>One main coordinator owns integration, verification and reporting. Each distinct problem gets its own context and local handoff. One coordinator manages that problem\'s lease; workers receive bounded read-only investigations or explicit file ownership. Concurrency and builds are limited.</p></div>'
     content += '<div><h3>Tools with explicit boundaries</h3><p>Workspace instructions and skills guide the process. Upstream instructions and the live guide govern current submissions. The reference client handles desk coordination; Git and the pinned Lean/Mathlib project make inputs reproducible. A manual progress board reports known facts but does not independently observe reviews or prove success.</p></div></div></section>'
-    content += '<section id="stages"><h2>The five stages</h2><ol class="stages">' + "".join(f'<li><h3>{escape(title)}</h3><p>{escape(text)}</p></li>' for title, text in stages) + "</ol></section>"
+    content += f'<section><h2>{escape(data["workflow_safety"]["title"])}</h2><p>{escape(data["workflow_safety"]["text"])}</p></section>'
+    content += '<section id="stages"><h2>The five stages</h2><ol class="stages">' + "".join(f'<li><h3>{escape(title)}</h3><p>{escape(text)}</p></li>' for title, text in stages) + "</ol><p>For current proof-submission requirements, consult " + link("https://lefttosolve.com/join.txt", "the live Left to Solve protocol") + ".</p></section>"
     content += """<section><h2>Why this approach?</h2><dl class="principles">
 <dt>Exactness before ingenuity</dt><dd>A valid proof of the wrong statement is not a contribution to the original problem. Source comparison catches stronger assumptions, empty-domain tricks and changed quantifiers before expensive work.</dd>
 <dt>Independence before consensus</dt><dd>Separate first reviews reduce shared blind spots. A skeptical reviewer challenges a concrete argument; agreement is evidence to examine, not a vote that establishes truth.</dd>
@@ -174,11 +175,12 @@ def workflow():
 <dt>Privacy before publicity</dt><dd>Local handoffs stay local. This site contains curated summaries and public source links, not private attempt records, personal information or raw tool output.</dd>
 </dl></section>
 <section class="notice"><h2>Configured intentions are not execution evidence</h2>
-<p>The workspace calls for source, strategy and skeptical reviewers plus ten mathematician-inspired specialist roles. Those names describe methods, not impersonation or authority. Preferred historical models are Opus 5.5, Astra 6.3 and Gemini Neon at high effort; a setting request does not prove what actually ran. Record actual runtime identity and disclose missing capability or unobservable effort.</p>
-<p>The record is uneven: Seymour's reviews returned; Erdos 827 has only source review; the clique investigation's broad skeptic failed, although a later narrow helper review returned. No investigated problem currently has all evidence needed for an accepted-proof claim.</p></section>
+<p>Independent source, strategy and skeptical reviews are distinct evidence gates. Specialist perspectives are used when relevant; configured roles or requested settings do not prove work was performed or what ran.</p>
+<p>Coverage is uneven and problem pages state the known limits. A narrow source or helper check does not establish a theorem, replace missing reasoning review, or satisfy the exact Lean and axiom requirements.</p></section>
 <section><h2>Keeping this notebook current</h2><p>The workspace now has a dedicated contributions-page-updater profile and an update-contributions-page skill. General instructions and every workspace reviewer profile route meaningful findings, pauses, corrections, checker outcomes and workflow changes to that role. Read-only reviewers send a safe update request through their coordinator rather than gaining edit or publication permissions.</p>
-<p>The updater checks the evidence, edits the public ledger, rebuilds these pages and runs navigation, status and privacy tests. It does not recursively trigger itself. Future publication requires approval for the exact sanitized update; otherwise the result stays local. New-profile discovery depends on the host and may require a refreshed session. This is on-demand instruction-driven maintenance, not a scheduled background service.</p></section>
-<section><h2>Independent publication QA</h2><p>The workspace now specifies an independent <code>publication-qa</code> review using Gemini Neon for sanitized candidates recommended for publication. The verdict applies to the exact content and destination; changed content requires a fresh review. Instructions do not establish profile discovery, model execution or a QA result. A recommendation is not authorization: publication still requires explicit approval for the exact update.</p></section>
+<p>The updater checks the evidence, edits the public ledger, rebuilds these pages and runs navigation, status and privacy tests. It does not recursively trigger itself. Future publication requires approval for the exact sanitized update; otherwise the result stays local. New-profile discovery depends on the host. This is on-demand instruction-driven maintenance, not a scheduled background service.</p>
+<p>Workspace instructions require future public contribution work to use a named branch in TheMathBergExperiment/open-math-agents and keep private drafts outside the upstream checkout. Public pushes and pull requests require explicit approval for the exact action and contents. This records policy, not evidence of branch use, a push, a pull request, or a mathematics result.</p>
+<p>Instructions and configured hooks do not establish that work, review, or checking occurred. Public source links are not execution receipts, and a review recommendation is not publication authorization.</p></section>
 """
     content += '<p>' + " · ".join([
         link(REPO + "/blob/main/.github/agents/contributions-page-updater.agent.md", "Read the dedicated updater profile"),
@@ -241,7 +243,7 @@ def build():
             content += f'<section class="boundary" id="{key}"><h2>{title}</h2><p>{escape(p[key])}</p></section>'
         content += '<section id="sources"><h2>All problem sources</h2><ul class="source-list">' + "".join(f'<li>{link(s["url"], s["label"])}</li>' for s in p["sources"]) + "</ul></section>"
         (docs / "problems" / f'{p["slug"]}.html').write_text(shell(p["title"], content, data["updated"], "problems", "../"), encoding="utf-8")
-    method = workflow() + '<section><h2>Workflow sources</h2>' + workflow_sources() + "</section>"
+    method = workflow(data) + '<section><h2>Workflow sources</h2>' + workflow_sources() + "</section>"
     (docs / "workflow.html").write_text(shell("Workflow", method, data["updated"], "workflow"), encoding="utf-8")
     provenance = f"""<p class="eyebrow">PROVENANCE / PUBLIC REFERENCES</p><h1>Sources, not shortcuts.</h1>
 <p class="lead">A source-linked account of the work, with a clear boundary between research reports and independently checkable acceptance.</p>

@@ -76,3 +76,10 @@ approval for that exact update. This is instruction-driven, not a scheduled
 background service. The updater does not dispatch itself. Native invocation
 is supported by the task tool; this does not establish that it was used in
 any earlier session.
+
+Workspace instructions describe on-demand routing for bounded work and
+independent publication review. Instructions, profile availability and hook
+configuration are not evidence that a task, review or check ran. Public
+sources identify references, not execution receipts; problem statuses and
+verification limits remain as stated in the ledger. Publication requires
+explicit approval for the exact sanitized update.

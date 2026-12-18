@@ -66,14 +66,14 @@
         },
         {
           "title": "Checker and dependency preparation",
-          "text": "The unchanged H1 skeleton was rejected by the project checker at lint for sorry; no H1 solution was compiled or axiom-audited. Cache sidecar and widget input fixes enabled the helper check. A separate check of other contributors' conditional R1 reduction still timed out amid cache churn, without a final verdict or R1 axiom report.",
-          "evidence": "Author-reported diagnostics. The helper check does not imply checker acceptance of H1, an H1 axiom verdict, or acceptance of R1.",
-          "refs": ["checker", "verification"]
+          "text": "The unchanged H1 skeleton was rejected at lint for sorry; no H1 solution was compiled or axiom-audited. After cache sidecar and widget fixes, all 8,704 dependency jobs were reported up to date without rebuilding. An isolated project-checker run then passed for other contributors' unchanged conditional R1 reduction, which assumes both H1 and H2; this check proved neither hypothesis. Earlier 4 GiB timeouts involved file-page reclaim, not an observed dependency rebuild.",
+          "evidence": "Author-reported checker result: exit 0, guard passed, with axioms propext, Classical.choice and Quot.sound. The 8 GiB-limited run reported no OOM or swap; it is not acceptance of H1, an H1 axiom verdict or our proof of the parent.",
+          "refs": ["reduction", "checker", "verification"]
         }
       ],
       "reviews": "Source and strategy reviews and all ten bounded specialist investigations returned. The original broad skeptical review failed and remains missing; narrow Gemini Neon reviews of the helper, conditional homotopy arguments and specific obstructions are not replacements. The helper review used the reported audit result rather than running Lean independently. Effective reasoning effort was not independently measured.",
-      "checker": "H1 remains unproved: its skeleton was rejected for sorry, with no H1 solution axiom verdict. The local helper passed Lean with propext, Classical.choice and Quot.sound; this is not exact H1 checker acceptance. No H1 proof submission or merge is documented.",
-      "next": "Investigate pi3 injectivity, smaller coherent carriers and alternatives to automatic tetrahedral separation; address the missing broad skeptical review. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
+      "checker": "H1 remains unproved: its skeleton was rejected for sorry, with no H1 solution axiom verdict. The local helper passed Lean; the existing conditional R1 reduction passed the project checker assuming H1 and H2. Neither result is exact H1 checker acceptance. No H1 proof submission or merge is documented.",
+      "next": "A full H1 argument, broad independent skeptical review and exact solution checker and axiom audit remain missing. Investigate pi3 injectivity, smaller coherent carriers and alternatives to automatic tetrahedral separation. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
       "sources": [
         {"key": "paper", "label": "Islas-Gomez and Villarroel-Flores: original paper and conjecture", "url": "https://arxiv.org/html/2205.09237"},
         {"key": "brief", "label": "Live Left to Solve problem record (includes H1 and H2)", "url": "https://lefttosolve.com/api/problems/arxiv-2205.09237"},

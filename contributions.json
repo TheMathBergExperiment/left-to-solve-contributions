@@ -48,8 +48,8 @@
         },
         {
           "title": "A further conditional separation criterion",
-          "text": "An informal universal-cover argument suggests a componentwise pi2 isomorphism and pi3 surjection for the same nerve inclusion under two assumptions: K^2(G) is clique-Helly and a separate tetrahedral separation test passes. The test has not been shown to follow from K^2(G) being Helly or from eventual Hellyness; neither H1 nor an unconditional m=2 case follows.",
-          "evidence": "Author-reported narrow independent Gemini Neon review; the argument and related relative H3 and H4 presentations are not Lean-verified. This is a conditional research observation, not an accepted proof.",
+          "text": "An informal universal-cover argument suggests a componentwise pi2 isomorphism and pi3 surjection for the same nerve inclusion under two assumptions: K^2(G) is clique-Helly and a separate tetrahedral separation test passes. A constructed 180-vertex graph shows the test is not automatic even when K^2(G) is complete. Both realizations are contractible in this example, so it is not an H1 counterexample. This route does not establish H1.",
+          "evidence": "Author-reported narrow independent Gemini Neon reviews and a finite incidence check; the argument, counterexample to automatic separation, and related relative H3 and H4 presentations are not Lean-verified. This is not an accepted proof or a disproof of H1.",
           "refs": ["paper", "reduction"]
         },
         {
@@ -73,7 +73,7 @@
       ],
       "reviews": "Source and strategy reviews and all ten bounded specialist investigations returned. The original broad skeptical review failed and remains missing; narrow Gemini Neon reviews of the helper, conditional homotopy arguments and specific obstructions are not replacements. The helper review used the reported audit result rather than running Lean independently. Effective reasoning effort was not independently measured.",
       "checker": "H1 remains unproved: its skeleton was rejected for sorry, with no H1 solution axiom verdict. The local helper passed Lean with propext, Classical.choice and Quot.sound; this is not exact H1 checker acceptance. No H1 proof submission or merge is documented.",
-      "next": "Investigate pi3 injectivity and smaller coherent carriers, and whether the tetrahedral separation test follows from a Helly iterate; address the missing broad skeptical review. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
+      "next": "Investigate pi3 injectivity, smaller coherent carriers and alternatives to automatic tetrahedral separation; address the missing broad skeptical review. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
       "sources": [
         {"key": "paper", "label": "Islas-Gomez and Villarroel-Flores: original paper and conjecture", "url": "https://arxiv.org/html/2205.09237"},
         {"key": "brief", "label": "Live Left to Solve problem record (includes H1 and H2)", "url": "https://lefttosolve.com/api/problems/arxiv-2205.09237"},

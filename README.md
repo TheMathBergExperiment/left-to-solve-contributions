@@ -10,12 +10,15 @@ Edit the sanitized `contributions.json` ledger, then run:
 ```powershell
 python build.py
 python -m unittest discover -s tests -v
+node --test tests\site.test.cjs
 ```
 
 Commit the ledger and regenerated HTML together. Navigation, counts and
-per-problem pages are generated from one record. The CSS and standalone
-Diagram Design workflow visual are maintained in `docs/assets/` and
-`docs/diagrams/`.
+per-problem pages are generated from one record. `diagrams.py` generates
+four static Diagram Design visuals and `build.py` embeds their SVG inline
+in the pages. The existing standalone `docs/diagrams/workflow.html` is
+retained. When visuals change, run the Diagram Design self-check and geometry
+checker and review desktop and mobile rendering in a browser.
 
 ## Evidence policy
 
@@ -31,12 +34,23 @@ Check the live upstream protocol before proof work or submission.
 
 ## Design
 
-The visual uses Diagram Design's static Steps grammar, `doc-inline` size,
-light editorial palette and one focal verification stage. This new unbranded
-site uses the default palette by assumption; it does not change shared
-installed skill settings. System fonts are intentional privacy-preserving
-fallbacks, with no third-party font requests. There is no analytics, runtime
-JavaScript, package installation or frontend build dependency.
+The four generated visuals are:
+
+- An end-to-end High-Level diagram adapted to research, not an actual cluster.
+- A ledger-derived kanban snapshot; its WIP cap is proposed, not observed.
+- A clique procedure showing an author-reported local helper check, while H1
+  remains unproved.
+- An agent-roles Venn showing conceptual responsibilities, not workload or
+  review counts.
+
+The site uses a light editorial palette and system-font fallbacks, with no
+third-party font requests or analytics. Local browser JavaScript provides
+progressive enhancement: search words and state are matched together,
+filters can be restored and shared by URL, board and list views can be
+selected, and native source details can be expanded or collapsed in bulk.
+Main content remains static and accessible without JavaScript; source and
+verification qualifiers are not hidden by these controls. No package
+installation or frontend build dependency is required.
 
 ## On-demand page maintenance
 
@@ -48,4 +62,6 @@ Portable site-scoped versions are included under `.github/agents/` and
 `.github/skills/`, with routing in `.github/copilot-instructions.md` and `AGENTS.md`.
 The updater tests a sanitized local update and publishes only with explicit
 approval for that exact update. This is instruction-driven, not a scheduled
-background service. A new host session may be needed to discover new profiles.
+background service. The updater does not dispatch itself. Native invocation
+is supported by the task tool; this does not establish that it was used in
+any earlier session.

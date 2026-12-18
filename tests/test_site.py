@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 import build
+import diagrams
 
 
 class Page(HTMLParser):
@@ -40,7 +41,7 @@ class SiteTests(unittest.TestCase):
             page.feed(path.read_text(encoding="utf-8"))
             self.assertEqual(page.headings, 1, path)
             pages[path.resolve()] = page
-        self.assertEqual(len(pages), 8)
+        self.assertEqual(len(pages), 12)
         for path, page in pages.items():
             for target in page.targets:
                 parsed = urlsplit(target)
@@ -91,6 +92,32 @@ class SiteTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 for value in prohibited:
                     self.assertNotIn(value, text, path)
+
+    def test_board_uses_ledger_and_separates_milestones_from_proofs(self):
+        drawing = diagrams.kanban(self.data)
+        self.assertIn("No documented results", drawing)
+        self.assertEqual(drawing.count('data-problem-slug="'), len(self.data["problems"]))
+        changed = copy.deepcopy(self.data)
+        changed["problems"][0]["status"] = "paused"
+        changed["updated"] = "2026-12-19"
+        drawing = diagrams.kanban(changed)
+        self.assertIn(">0/1</text>", drawing)
+        self.assertIn("2026-12-19", drawing)
+        self.assertIn("Done milestones are not accepted proofs", drawing)
+
+    def test_progressive_enhancement_keeps_static_evidence_available(self):
+        home = (build.ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-view="board"', home)
+        self.assertIn('data-view="list"', home)
+        self.assertIn('data-filter-controls hidden', home)
+        self.assertNotIn("iframe", home)
+        self.assertEqual(home.count('data-search="'), 3)
+        problem = (build.ROOT / "docs" / "problems" / "iterated-clique-graphs.html").read_text(encoding="utf-8")
+        expected = len(next(p for p in self.data["problems"] if p["slug"] == "iterated-clique-graphs")["contributions"])
+        self.assertEqual(problem.count("<details data-source-details>"), expected)
+        self.assertIn('href="../diagrams/clique-procedure.html"', problem)
+        self.assertIn('id="checker"', problem)
+        self.assertIn("Local helper check is not H1 acceptance", problem)
 
 
 if __name__ == "__main__":

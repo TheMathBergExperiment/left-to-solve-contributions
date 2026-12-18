@@ -7,6 +7,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
+from diagrams import build_diagrams
 
 ROOT = Path(__file__).resolve().parent
 STATUS = {"preparing": "Preparing / working on", "paused": "Paused", "accepted": "Accepted proof"}
@@ -70,6 +71,7 @@ def shell(title, body, updated, current, prefix=""):
 <meta name="description" content="Source-linked mathematics contributions, honest progress and an independently reviewed proof workflow.">
 <title>{escape(title)} | The Math Berg Experiment</title>
 <link rel="stylesheet" href="{prefix}assets/site.css">
+<script defer src="{prefix}assets/site.js"></script>
 <link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="{prefix}index.html">The Math Berg Experiment<span>LEFT TO SOLVE / RESEARCH NOTEBOOK</span></a>
@@ -87,18 +89,37 @@ def badge(problem):
 
 def cards(problems):
     return '<div class="problem-list">' + "".join(
-        f'<article class="problem-card">{badge(p)}<p class="eyebrow">{escape(p["area"])}</p>'
+        f'<article class="problem-card" data-status="{p["status"]}" data-search="{escape(" ".join([p["title"], p["id"], p["area"], p["summary"]]), quote=True)}">{badge(p)}<p class="eyebrow">{escape(p["area"])}</p>'
         f'<h3><a href="problems/{p["slug"]}.html">{escape(p["title"])}</a></h3>'
-        f'<p>{escape(p["summary"])}</p><code>{escape(p["id"])}</code></article>'
+        f'<p>{escape(p["summary"])}</p><code>{escape(p["id"])}</code>'
+        f'<a class="card-link" href="problems/{p["slug"]}.html">Read contributions &amp; evidence <span aria-hidden="true">&rarr;</span></a></article>'
         for p in problems
     ) + "</div>"
 
 
-def figure(prefix=""):
-    return f"""<figure><iframe src="{prefix}diagrams/workflow.html" title="Five stages of the intended mathematics workflow" loading="lazy"></iframe>
-<figcaption>Intended workflow, not a claim that every stage ran for every problem.
-Read left to right; equal spacing does not indicate elapsed time.
-<a href="{prefix}diagrams/workflow.html">Open the accessible diagram</a>.</figcaption></figure>"""
+def figure(slug="end-to-end", caption="Intended method, not an execution log.", prefix=""):
+    html = (ROOT / "docs" / "diagrams" / f"{slug}.html").read_text(encoding="utf-8")
+    drawing = re.search(r"<svg\b.*?</svg>", html, re.DOTALL).group()
+    drawing = drawing.replace('href="../problems/', f'href="{prefix}problems/')
+    width = re.search(r'viewBox="0 0 (\d+)', drawing).group(1)
+    return f"""<figure class="visual"><div class="visual-toolbar"><span>{escape(caption)}</span>
+<a href="{prefix}diagrams/{slug}.html">Open full diagram <span aria-hidden="true">&nearr;</span></a></div>
+<div class="diagram-container" tabindex="0" aria-label="Scrollable {escape(slug)} diagram" style="--diagram-width:{width}px">{drawing}</div>
+<figcaption>All content is visible without interaction. On narrow screens, scroll the diagram horizontally or open it separately.</figcaption></figure>"""
+
+
+def jump_links(items):
+    return '<nav class="jump-links" aria-label="On this page"><span>Jump to</span>' + "".join(
+        f'<a href="#{key}">{label}</a>' for key, label in items
+    ) + "</nav>"
+
+
+def filters():
+    return """<div class="filters" data-filter-controls hidden>
+<label>Find a problem<input type="search" name="q" placeholder="Title, topic or exact ID" autocomplete="off"></label>
+<label>Work state<select name="state"><option value="all">All states</option><option value="preparing">Preparing / working on</option><option value="paused">Paused</option><option value="accepted">Accepted proofs</option></select></label>
+<button type="button" data-reset>Reset</button><p data-result-count role="status" aria-live="polite"></p>
+</div><p data-empty hidden>No matching problems. Try another search or reset the filters.</p>"""
 
 
 def workflow():
@@ -111,10 +132,13 @@ def workflow():
     ]
     content = '<p class="eyebrow">METHOD / EVIDENCE BEFORE CONFIDENCE</p><h1>How the workflow works</h1>'
     content += '<p class="lead">I coordinate AI-assisted research around an exact mathematical target. Independent perspectives help find mistakes; formal checking tests the final claim. Neither replaces the other.</p>'
-    content += figure()
-    content += '<section><h2>Setup and responsibilities</h2><div class="split"><div><h3>A coordinator, not a crowd</h3><p>One main coordinator owns integration, verification and reporting. Each distinct problem gets its own context and local handoff. One coordinator manages that problem\'s lease; workers receive bounded read-only investigations or explicit file ownership. Concurrency and builds are limited.</p></div>'
+    content += jump_links([("end-to-end", "End to end"), ("roles", "Agent roles"), ("example", "Worked example"), ("setup", "Setup"), ("stages", "Stages")])
+    content += '<section id="end-to-end"><h2>From question to public notebook</h2>' + figure() + "</section>"
+    content += '<section id="roles"><h2>Different roles, shared evidence</h2><p>Source reviewers check what the claim means; strategists and specialists propose routes; skeptics challenge the reasoning. Shared checks do not make these roles interchangeable.</p>' + figure("agent-roles", "Venn: conceptual responsibilities, not staffing or review counts.") + '<div class="role-strip"><p><strong>Coordinator</strong><br>Owns integration, file ownership and reporting.</p><p><strong>Lean checker</strong><br>Tests the exact theorem and permitted axioms.</p><p><strong>Page updater</strong><br>Maintains a sanitized, evidence-qualified notebook.</p></div></section>'
+    content += '<section id="example"><h2>A real investigation, step by step</h2><p>The current ledger reports source comparisons and a locally checked triangle helper. That limited helper check did not establish H1 or project acceptance. The procedure below makes the stopping boundary explicit.</p>' + figure("clique-procedure", "Representative procedure: iterated clique graphs / H1.") + '<p><a href="problems/iterated-clique-graphs.html">Read the contribution, source links and remaining obligations</a></p></section>'
+    content += '<section id="setup"><h2>Setup and responsibilities</h2><div class="split"><div><h3>A coordinator, not a crowd</h3><p>One main coordinator owns integration, verification and reporting. Each distinct problem gets its own context and local handoff. One coordinator manages that problem\'s lease; workers receive bounded read-only investigations or explicit file ownership. Concurrency and builds are limited.</p></div>'
     content += '<div><h3>Tools with explicit boundaries</h3><p>Workspace instructions and skills guide the process. Upstream instructions and the live guide govern current submissions. The reference client handles desk coordination; Git and the pinned Lean/Mathlib project make inputs reproducible. A manual progress board reports known facts but does not independently observe reviews or prove success.</p></div></div></section>'
-    content += '<section><h2>The five stages</h2><ol class="stages">' + "".join(f'<li><h3>{escape(title)}</h3><p>{escape(text)}</p></li>' for title, text in stages) + "</ol></section>"
+    content += '<section id="stages"><h2>The five stages</h2><ol class="stages">' + "".join(f'<li><h3>{escape(title)}</h3><p>{escape(text)}</p></li>' for title, text in stages) + "</ol></section>"
     content += """<section><h2>Why this approach?</h2><dl class="principles">
 <dt>Exactness before ingenuity</dt><dd>A valid proof of the wrong statement is not a contribution to the original problem. Source comparison catches stronger assumptions, empty-domain tricks and changed quantifiers before expensive work.</dd>
 <dt>Independence before consensus</dt><dd>Separate first reviews reduce shared blind spots. A skeptical reviewer challenges a concrete argument; agreement is evidence to examine, not a vote that establishes truth.</dd>
@@ -140,11 +164,13 @@ def workflow():
 def build():
     data = json.loads((ROOT / "contributions.json").read_text(encoding="utf-8"))
     validate(data)
+    build_diagrams(ROOT, data)
     docs = ROOT / "docs"
     (docs / "problems").mkdir(parents=True, exist_ok=True)
     counts = Counter(p["status"] for p in data["problems"])
     overview = '<p class="eyebrow">MATHEMATICS / CONTRIBUTIONS &amp; PROCESS</p><h1>Progress worth<br>being precise about.</h1>'
     overview += '<p class="lead">A public notebook of my AI-assisted Left to Solve work: what we investigated, what we learned, and what still needs proof.</p>'
+    overview += '<div class="hero-actions"><a class="button" href="#progress">Explore progress</a><a href="workflow.html">How the workflow works <span aria-hidden="true">&rarr;</span></a></div>'
     overview += '<div class="metrics" aria-label="Progress summary">' + "".join(
         f'<div><strong>{value}</strong><span>{label}</span></div>'
         for value, label in [
@@ -155,30 +181,37 @@ def build():
         ]
     ) + "</div>"
     overview += '<p class="notice"><strong>Research progress is not a solved-problem count.</strong> No accepted proof or merged proof contribution by this account is documented in these records. Status describes this notebook\'s workstreams, not the whole community or currently running agents.</p>'
-    overview += '<section><div class="section-heading"><h2>Working on &amp; paused</h2><a href="problems.html">Explore all problems</a></div>' + cards(data["problems"]) + "</section>"
-    overview += '<section><h2>Done: research and preparation milestones</h2><div class="milestones">' + "".join(
+    overview += jump_links([("progress", "Progress board"), ("milestones", "Done milestones"), ("method", "Workflow overview")])
+    overview += '<section id="progress" data-problem-browser><div class="section-heading"><h2>Work at a glance</h2><a href="problems.html">Explore all problems</a></div><p>A state census of our investigations and completed milestones—not a live activity feed or a solved-problem count.</p>'
+    overview += '<div class="view-controls" hidden data-view-controls><button type="button" data-view="board" aria-pressed="true">Progress board</button><button type="button" data-view="list" aria-pressed="false">Searchable problem cards</button></div>'
+    overview += '<div data-board-view>' + figure("progress-board", "Kanban: snapshot from the same ledger as the problem pages.") + "</div>"
+    overview += '<div data-list-view>' + filters() + cards(data["problems"]) + "</div></section>"
+    overview += '<section id="milestones"><h2>Done: research and preparation milestones</h2><div class="milestones">' + "".join(
         f'<article><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p></article>' for item in data["completed"]
     ) + "</div><p>Milestones are author-reported from local research records; they do not certify formal acceptance.</p></section>"
-    overview += '<section><h2>A short guide to the method</h2><p>Read the original question, compare the exact formal target, obtain independent perspectives, test a concrete approach, then verify fidelity, reasoning and the actual Lean verdict. If a gate is missing, pause honestly and preserve a handoff.</p><p><a href="workflow.html">Read the setup, responsibilities and design considerations</a></p>' + figure() + "</section>"
+    overview += '<section id="method"><h2>A short guide to the method</h2><p>Read the original question, compare the exact formal target, obtain independent perspectives, test a concrete approach, then verify fidelity, reasoning and the actual Lean verdict. If a gate is missing, pause honestly and preserve a handoff.</p><p><a href="workflow.html">Read the setup, responsibilities and design considerations</a></p>' + figure() + "</section>"
     overview += '<section><h2>Follow the evidence</h2><p>Every problem page separates our author-reported contribution from the original authors\' results and other contributors\' reductions. External sources substantiate the mathematics and public target, not the execution of private research sessions.</p><p><a href="sources.html">Sources, provenance and status definitions</a></p></section>'
     (docs / "index.html").write_text(shell("Overview", overview, data["updated"], "home"), encoding="utf-8")
     problems = '<p class="eyebrow">RESEARCH / GROUPED BY EXACT TARGET</p><h1>The problem notebook</h1><p class="lead">Three investigations, with contributions, limits and next steps kept together. An upper bound, a reduction step and a full conjecture are different tasks.</p>'
-    problems += cards(data["problems"])
+    problems += '<section data-problem-browser><h2>Find your way into the work</h2>' + filters() + cards(data["problems"]) + "</section>"
     (docs / "problems.html").write_text(shell("Problems", problems, data["updated"], "problems"), encoding="utf-8")
     for p in data["problems"]:
         sources = {source["key"]: source for source in p["sources"]}
         content = '<p class="eyebrow"><a href="../problems.html">ALL PROBLEMS</a> / ' + escape(p["area"]) + "</p>"
         content += f'<h1>{escape(p["title"])}</h1>{badge(p)}<p class="lead">{escape(p["summary"])}</p><code class="target-id">{escape(p["id"])}</code>'
+        content += jump_links([("about", "The question"), ("contributions", "Contributions"), ("checker", "Verification"), ("next", "Next step"), ("sources", "Sources")])
         for title, key in [("What is the problem about?", "about"), ("Our exact target", "target"), ("Scope and source fidelity", "scope")]:
-            content += f'<section><h2>{title}</h2><p>{escape(p[key])}</p></section>'
-        content += '<section><h2>Our contributions</h2><p>Author-reported research work. Source links below are public references, not receipts of formal acceptance.</p>'
+            content += f'<section id="{key}"><h2>{title}</h2><p>{escape(p[key])}</p></section>'
+        if p["slug"] == "iterated-clique-graphs":
+            content += '<section><h2>Our procedure and its stopping point</h2>' + figure("clique-procedure", "Historical path, not a completed proof.", "../") + "</section>"
+        content += '<section id="contributions"><div class="section-heading"><h2>Our contributions</h2><button type="button" data-expand-sources hidden>Expand all source links</button></div><p>Author-reported research work. Source links below are public references, not receipts of formal acceptance.</p>'
         for item in p["contributions"]:
             refs = " · ".join(link(sources[key]["url"], sources[key]["label"]) for key in item["refs"])
-            content += f'<article class="contribution"><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p><p class="evidence">{escape(item["evidence"])}</p><p class="refs">{refs}</p></article>'
+            content += f'<article class="contribution"><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p><p class="evidence">{escape(item["evidence"])}</p><details data-source-details><summary>Source links for this contribution</summary><p class="refs">{refs}</p></details></article>'
         content += "</section>"
         for title, key in [("Independent review coverage", "reviews"), ("Checker and publication status", "checker"), ("Next step / stopping boundary", "next")]:
-            content += f'<section class="boundary"><h2>{title}</h2><p>{escape(p[key])}</p></section>'
-        content += '<section><h2>All problem sources</h2><ul class="source-list">' + "".join(f'<li>{link(s["url"], s["label"])}</li>' for s in p["sources"]) + "</ul></section>"
+            content += f'<section class="boundary" id="{key}"><h2>{title}</h2><p>{escape(p[key])}</p></section>'
+        content += '<section id="sources"><h2>All problem sources</h2><ul class="source-list">' + "".join(f'<li>{link(s["url"], s["label"])}</li>' for s in p["sources"]) + "</ul></section>"
         (docs / "problems" / f'{p["slug"]}.html').write_text(shell(p["title"], content, data["updated"], "problems", "../"), encoding="utf-8")
     method = workflow() + '<section><h2>Workflow sources</h2>' + workflow_sources() + "</section>"
     (docs / "workflow.html").write_text(shell("Workflow", method, data["updated"], "workflow"), encoding="utf-8")

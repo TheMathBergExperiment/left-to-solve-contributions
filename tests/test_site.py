@@ -41,7 +41,7 @@ class SiteTests(unittest.TestCase):
             page.feed(path.read_text(encoding="utf-8"))
             self.assertEqual(page.headings, 1, path)
             pages[path.resolve()] = page
-        self.assertEqual(len(pages), 12)
+        self.assertEqual(len(pages), 13)
         for path, page in pages.items():
             for target in page.targets:
                 parsed = urlsplit(target)
@@ -56,15 +56,23 @@ class SiteTests(unittest.TestCase):
 
     def test_progress_counts_and_exact_targets(self):
         home = (build.ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("<strong>3</strong><span>Documented investigations", home)
+        self.assertIn("<strong>4</strong><span>Documented investigations", home)
         self.assertIn("<strong>1</strong><span>Preparing / working on", home)
-        self.assertIn("<strong>2</strong><span>Paused investigations", home)
+        self.assertIn("<strong>3</strong><span>Paused investigations", home)
         self.assertIn("<strong>0</strong><span>Accepted proofs documented", home)
         for problem in self.data["problems"]:
             text = (build.ROOT / "docs" / "problems" / f'{problem["slug"]}.html').read_text(encoding="utf-8")
             self.assertIn(problem["id"], text)
             self.assertIn("Checker and publication status", text)
             self.assertIn("Author-reported research work", text)
+
+    def test_perfect_group_pause_preserves_target_and_evidence_limits(self):
+        problem = next(p for p in self.data["problems"] if p["id"] == "arxiv-2309.16252")
+        self.assertEqual(problem["status"], "paused")
+        self.assertIn("not required to be at most d", problem["target"])
+        self.assertIn("neither a proof nor a refutation", problem["contributions"][2]["text"])
+        self.assertIn("Nine other specialists did not run", problem["reviews"])
+        self.assertIn("No solution, Lean run", problem["checker"])
 
     def test_rejects_false_acceptance_and_missing_sources(self):
         data = copy.deepcopy(self.data)
@@ -116,7 +124,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn('data-view="list"', home)
         self.assertIn('data-filter-controls hidden', home)
         self.assertNotIn("iframe", home)
-        self.assertEqual(home.count('data-search="'), 3)
+        self.assertEqual(home.count('data-search="'), 4)
         problem = (build.ROOT / "docs" / "problems" / "iterated-clique-graphs.html").read_text(encoding="utf-8")
         expected = len(next(p for p in self.data["problems"] if p["slug"] == "iterated-clique-graphs")["contributions"])
         self.assertEqual(problem.count("<details data-source-details>"), expected)

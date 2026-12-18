@@ -37,13 +37,13 @@
         {
           "title": "A locally checked triangle helper",
           "text": "For pairwise intersecting maximal cliques A, B and C in a finite graph, a maximal clique D contains the union of their pairwise intersections, and ABD, BCD and CAD have common intersections. The informal topological interpretation is that these triangles fill the original boundary in the nerve.",
-          "evidence": "Author-reported local Lean check against the unchanged Git statement: exit 0, with helper axioms propext, Classical.choice and Quot.sound, and no sorryAx. A narrow independent code and dependency review returned; it was not a second Lean execution. This is not an accepted project contribution or a proof of H1.",
+          "evidence": "Author-reported local Lean check against the unchanged Git statement: exit 0 in 20.695 seconds, with helper axioms propext, Classical.choice and Quot.sound, and no sorryAx. A narrow independent code and dependency review returned; it was not a second Lean execution. This is not an accepted project contribution or a proof of H1.",
           "refs": ["statement", "maximal", "verification"]
         },
         {
           "title": "A conditional higher-dimensional observation",
-          "text": "An informal argument suggests that if K(G) itself is clique-Helly, the inclusion from the nerve of G's maximal cliques into the clique complex of K(G) induces an isomorphism on pi2 at each vertex. H1 instead permits a later Helly iterate and asks for a full homotopy equivalence; the conditional observation does not establish it.",
-          "evidence": "Author-reported narrow Gemini Neon review of the argument, not a kernel-checked lemma. A combinatorial smoke test considered all 32,768 labelled six-vertex graphs; among those with K(G) Helly, it checked two carrier witnesses on 840 tetrahedra with missing triangles, using one choice of extensions per triple. It did not prove or directly check the pi2 claim.",
+          "text": "An informal argument suggests that if K(G) itself is clique-Helly, inclusion from the nerve of G's maximal cliques into the clique complex of K(G) induces componentwise isomorphisms on pi1 and pi2 and a surjection on pi3. Pi3 injectivity is not established. H1 permits a later Helly iterate and asks for a full homotopy equivalence, so this does not prove H1.",
+          "evidence": "Author-reported narrow independent Gemini Neon reviews; these arguments are not Lean-checked. A prior smoke test considered all 32,768 labelled six-vertex graphs; among those with K(G) Helly, it checked two carrier witnesses on 840 tetrahedra with missing triangles, using one choice of extensions per triple. It did not prove or directly check the homotopy claims.",
           "refs": ["paper", "reduction"]
         },
         {
@@ -53,15 +53,21 @@
           "refs": ["paper"]
         },
         {
+          "title": "A limitation of full-neighborhood carriers",
+          "text": "An informal 24-vertex example obstructs one monotone full-neighborhood carrier construction even when K(G) is clique-Helly. This is distinct from an earlier restricted-nerve fiber criterion; smaller carriers or different triangle disks remain possible. It is not an H1 counterexample.",
+          "evidence": "Author-reported narrow independent Gemini Neon review and finite check; not Lean-verified and not a refutation of the conjecture.",
+          "refs": ["paper", "reduction"]
+        },
+        {
           "title": "Checker and dependency preparation",
           "text": "The unchanged H1 skeleton was rejected by the project checker at lint for sorry; no H1 solution was compiled or axiom-audited. Cache sidecar and widget input fixes enabled the helper check. A separate check of other contributors' conditional R1 reduction still timed out amid cache churn, without a final verdict or R1 axiom report.",
           "evidence": "Author-reported diagnostics. The helper check does not imply checker acceptance of H1, an H1 axiom verdict, or acceptance of R1.",
           "refs": ["checker", "verification"]
         }
       ],
-      "reviews": "Source and strategy reviews and all ten bounded specialist investigations returned. The original broad skeptical review failed and remains missing; narrow Gemini Neon reviews of the helper, the conditional pi2 argument and the persistence objection are not replacements. The helper review used the reported audit result rather than running Lean independently. Effective reasoning effort was not independently measured.",
+      "reviews": "Source and strategy reviews and all ten bounded specialist investigations returned. The original broad skeptical review failed and remains missing; narrow Gemini Neon reviews of the helper, conditional homotopy arguments and specific obstructions are not replacements. The helper review used the reported audit result rather than running Lean independently. Effective reasoning effort was not independently measured.",
       "checker": "H1 remains unproved: its skeleton was rejected for sorry, with no H1 solution axiom verdict. The local helper passed Lean with propext, Classical.choice and Quot.sound; this is not exact H1 checker acceptance. No H1 proof submission or merge is documented.",
-      "next": "Investigate whether the conditional argument extends to a later Helly iterate and higher homotopy, and address the missing broad skeptical review. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
+      "next": "Investigate pi3 injectivity, smaller coherent carriers and whether the conditional argument extends to later Helly iterates; address the missing broad skeptical review. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
       "sources": [
         {"key": "paper", "label": "Islas-Gomez and Villarroel-Flores: original paper and conjecture", "url": "https://arxiv.org/html/2205.09237"},
         {"key": "brief", "label": "Live Left to Solve problem record (includes H1 and H2)", "url": "https://lefttosolve.com/api/problems/arxiv-2205.09237"},

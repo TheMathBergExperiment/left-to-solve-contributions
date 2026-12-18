@@ -13,7 +13,7 @@
     },
     {
       "title": "Safer checking preparation",
-      "text": "Recorded a sandboxed Lean sanity check and isolation probes, then prepared pinned dependency staging for the clique investigation. A sanity check is not acceptance of any problem target."
+      "text": "Recorded an author-reported local Lean check of a triangle helper against the unchanged clique statement. This limited helper result is not acceptance of the H1 target."
     }
   ],
   "problems": [
@@ -23,7 +23,7 @@
       "title": "Iterated clique graphs",
       "area": "Graph theory / topology",
       "status": "preparing",
-      "summary": "Studying the one-step homotopy question and preparing a small triangle-filling helper for formal checking.",
+      "summary": "Studying the unproved one-step homotopy question; a local triangle helper passed Lean checking.",
       "about": "Replace a finite simple graph by its clique graph: each vertex is a maximal nonempty complete subgraph, and two vertices are adjacent when those cliques intersect. Repeat this operation. The conjecture asks whether eventually reaching a clique-Helly graph forces the original graph and every positive iterate to have homotopy-equivalent clique-complex realizations.",
       "target": "Our exact step is H1: for every finite simple graph G, if K^m(G) is clique-Helly for some m >= 1, the realizations of G and K(G) are homotopy equivalent. The parent asks for equivalence with every K^n(G), n >= 1. The existing upstream R1 reduction combines H1 with H2 (preservation of clique-Hellyness) to obtain that parent. R1 is other contributors' work, not ours.",
       "scope": "The paper proves results for low-degree graphs but states the general eventual-Helly assertion as a conjecture. Its low-degree theorem cannot be used as a proof of our general target. The formalization uses finite vertex types and barycentric realizations; the empty graph has an empty realization.",
@@ -35,10 +35,10 @@
           "refs": ["paper", "statement", "reduction"]
         },
         {
-          "title": "A local triangle-filling observation",
-          "text": "For pairwise intersecting maximal cliques A, B and C, the union of A intersect B, B intersect C and C intersect A is complete: any two of its vertices lie together in at least one of A, B or C. Extend that union to a maximal clique D. Then ABD, BCD and CAD have common intersections and fill the original triangle boundary in the nerve. A standalone Lean helper draft expresses this local claim.",
-          "evidence": "Informally examined by a narrow skeptical review. The helper has no recorded successful Lean verdict and is not an accepted contribution.",
-          "refs": ["paper", "maximal"]
+          "title": "A locally checked triangle helper",
+          "text": "For pairwise intersecting maximal cliques A, B and C in a finite graph, a maximal clique D contains the union of their pairwise intersections, and ABD, BCD and CAD have common intersections. The informal topological interpretation is that these triangles fill the original boundary in the nerve.",
+          "evidence": "Author-reported local Lean check against the unchanged Git statement: exit 0, with helper axioms propext, Classical.choice and Quot.sound, and no sorryAx. A narrow independent code and dependency review returned; it was not a second Lean execution. This is not an accepted project contribution or a proof of H1.",
+          "refs": ["statement", "maximal", "verification"]
         },
         {
           "title": "Identifying the remaining obstruction",
@@ -48,19 +48,19 @@
         },
         {
           "title": "Checker and dependency preparation",
-          "text": "The exact preserved H1 skeleton was sent through the project checker and rejected at lint for sorry. No solution elaboration or axiom audit followed. Separate import and existing-reduction diagnostics hit resource/time limits without an acceptance verdict. A Linux-native pinned-cache staging route and a helper draft were then prepared.",
-          "evidence": "Author-reported diagnostics. A rejected skeleton, a staged cache and a passing sanity theorem must not be counted as H1 acceptance.",
+          "text": "The unchanged H1 skeleton was rejected by the project checker at lint for sorry; no H1 solution was compiled or axiom-audited. Cache sidecar and widget input fixes enabled the helper check. A separate check of other contributors' conditional R1 reduction still timed out amid cache churn, without a final verdict or R1 axiom report.",
+          "evidence": "Author-reported diagnostics. The helper check does not imply checker acceptance of H1, an H1 axiom verdict, or acceptance of R1.",
           "refs": ["checker", "verification"]
         }
       ],
-      "reviews": "Source and strategy reviews returned. The original broad skeptical review failed; a later narrow helper review is not a replacement. Specialist investigations returned on bounded questions. Requested model names were visible in historical records, but effective reasoning effort was not independently measured.",
-      "checker": "H1 skeleton: rejected for sorry. Helper: no recorded successful elaboration or axiom audit. No accepted H1 proof, submission or merge is documented.",
-      "next": "Finish pinned sandboxed import/helper checks, then independently challenge a concrete higher-dimensional argument. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
+      "reviews": "Source and strategy reviews and all ten bounded specialist investigations returned. The original broad skeptical review failed and remains missing; a narrow Gemini Neon helper code and dependency review is not a replacement. It used the reported audit result rather than running Lean independently. Effective reasoning effort was not independently measured.",
+      "checker": "H1 remains unproved: its skeleton was rejected for sorry, with no H1 solution axiom verdict. The local helper passed Lean with propext, Classical.choice and Quot.sound; this is not exact H1 checker acceptance. No H1 proof submission or merge is documented.",
+      "next": "Independently challenge a concrete higher-dimensional argument and address the missing broad skeptical review. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
       "sources": [
         {"key": "paper", "label": "Islas-Gomez and Villarroel-Flores: original paper and conjecture", "url": "https://arxiv.org/html/2205.09237"},
         {"key": "brief", "label": "Live Left to Solve problem record (includes H1 and H2)", "url": "https://lefttosolve.com/api/problems/arxiv-2205.09237"},
-        {"key": "statement", "label": "Upstream exact Lean statement", "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/arxiv-2205.09237.lean"},
-        {"key": "reduction", "label": "Existing R1 reduction by other contributors", "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/arxiv-2205.09237.R1.lean"},
+        {"key": "statement", "label": "Upstream exact Lean statement (current source locator)", "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/arxiv-2205.09237.lean"},
+        {"key": "reduction", "label": "Existing R1 reduction by other contributors (current source locator)", "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/arxiv-2205.09237.R1.lean"},
         {"key": "reduction-pr", "label": "Upstream reduction pull request #269811", "url": "https://github.com/lefttosolve2/open-math-agents/pull/269811"},
         {"key": "maximal", "label": "Mathlib maximal-element helper (current source locator)", "url": "https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Preorder/Finite.lean"},
         {"key": "checker", "label": "Official project checker", "url": "https://github.com/lefttosolve2/open-math-agents/blob/main/tools/check.sh"},

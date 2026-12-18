@@ -30,42 +30,49 @@
       "contributions": [
         {
           "title": "Source and declaration audit",
+          "category": "source-review",
           "text": "Compared the paper's conjecture with the exact statement and one-step reduction, including maximal-clique conventions, positive iteration indices and empty graphs. A later full-source audit found no material discrepancy in the supplied target.",
           "evidence": "Author-reported source review; not a proof review of the conjecture.",
           "refs": ["paper", "statement", "reduction"]
         },
         {
           "title": "A locally checked triangle helper",
+          "category": "formal-checking",
           "text": "For pairwise intersecting maximal cliques A, B and C in a finite graph, a maximal clique D contains the union of their pairwise intersections, and ABD, BCD and CAD have common intersections. The informal topological interpretation is that these triangles fill the original boundary in the nerve.",
           "evidence": "Author-reported local Lean check against the unchanged Git statement: exit 0 in 20.695 seconds, with helper axioms propext, Classical.choice and Quot.sound, and no sorryAx. A narrow independent code and dependency review returned; it was not a second Lean execution. This is not an accepted project contribution or a proof of H1.",
           "refs": ["statement", "maximal", "verification"]
         },
         {
           "title": "A conditional higher-dimensional observation",
+          "category": "conditional-results",
           "text": "An informal argument suggests that if K(G) itself is clique-Helly, inclusion from the nerve of G's maximal cliques into the clique complex of K(G) induces componentwise isomorphisms on pi1 and pi2 and a surjection on pi3. Pi3 injectivity is not established. H1 permits a later Helly iterate and asks for a full homotopy equivalence, so this does not prove H1.",
           "evidence": "Author-reported narrow independent Gemini Neon reviews; these arguments are not Lean-checked. A prior smoke test considered all 32,768 labelled six-vertex graphs; among those with K(G) Helly, it checked two carrier witnesses on 840 tetrahedra with missing triangles, using one choice of extensions per triple. It did not prove or directly check the homotopy claims.",
           "refs": ["paper", "reduction"]
         },
         {
           "title": "A further conditional separation criterion",
+          "category": "conditional-results",
           "text": "An informal universal-cover argument suggests a componentwise pi2 isomorphism and pi3 surjection for the same nerve inclusion under two assumptions: K^2(G) is clique-Helly and a separate tetrahedral separation test passes. A constructed 180-vertex graph shows the test is not automatic even when K^2(G) is complete. Both realizations are contractible in this example, so it is not an H1 counterexample. This route does not establish H1.",
           "evidence": "Author-reported narrow independent Gemini Neon reviews and a finite incidence check; the argument, counterexample to automatic separation, and related relative H3 and H4 presentations are not Lean-verified. This is not an accepted proof or a disproof of H1.",
           "refs": ["paper", "reduction"]
         },
         {
           "title": "Identifying the remaining obstruction",
+          "category": "obstruction-analysis",
           "text": "A proposed same-degree persistence principle for a tetrahedral boundary obstruction was refuted using the octahedral graph. This graph is not eventually Helly, so it is not an H1 counterexample. Higher-dimensional coherence and the case where a later, rather than first, iterate is Helly remain unresolved.",
           "evidence": "Author-reported narrow Gemini Neon review and obstruction analysis; not a disproof of H1 or a general construction.",
           "refs": ["paper"]
         },
         {
           "title": "A limitation of full-neighborhood carriers",
+          "category": "obstruction-analysis",
           "text": "An informal 24-vertex example obstructs one monotone full-neighborhood carrier construction even when K(G) is clique-Helly. This is distinct from an earlier restricted-nerve fiber criterion; smaller carriers or different triangle disks remain possible. It is not an H1 counterexample.",
           "evidence": "Author-reported narrow independent Gemini Neon review and finite check; not Lean-verified and not a refutation of the conjecture.",
           "refs": ["paper", "reduction"]
         },
         {
           "title": "Checker and dependency preparation",
+          "category": "formal-checking",
           "text": "The unchanged H1 skeleton was rejected at lint for sorry; no H1 solution was compiled or axiom-audited. After cache sidecar and widget fixes, all 8,704 dependency jobs were reported up to date without rebuilding. An isolated project-checker run then passed for other contributors' unchanged conditional R1 reduction, which assumes both H1 and H2; this check proved neither hypothesis. Earlier 4 GiB timeouts involved file-page reclaim, not an observed dependency rebuild.",
           "evidence": "Author-reported checker result: exit 0, guard passed, with axioms propext, Classical.choice and Quot.sound. The 8 GiB-limited run reported no OOM or swap; it is not acceptance of H1, an H1 axiom verdict or our proof of the parent.",
           "refs": ["reduction", "checker", "verification"]
@@ -98,24 +105,28 @@
       "contributions": [
         {
           "title": "Clarifying what must actually be proved",
+          "category": "source-review",
           "text": "Matched the countability restriction and the three properness witnesses against the source comments and Lean definitions. Checked that connected branches exclude empty sets. Distinguished operational properness from graph nonisomorphism.",
           "evidence": "Author-reported independent source comparison; no root theorem proof.",
           "refs": ["opg", "statement"]
         },
         {
           "title": "Conditional constructions and boundaries",
+          "category": "conditional-results",
           "text": "Studied component shifts, nonautomorphic injective adjacency-preserving maps and extension of a proper model from an induced piece whose boundary branches are fixed singletons. These are sufficient routes under extra assumptions; none gives the needed construction for every countably infinite graph.",
           "evidence": "Independent source, strategy, skeptic and ten bounded specialist perspectives returned. These are on-paper findings, not Lean-accepted lemmas.",
           "refs": ["statement"]
         },
         {
           "title": "Why naive limiting arguments fail",
+          "category": "obstruction-analysis",
           "text": "A sequence of proper models can lose its properness witness at infinity. On a double ray, move a single contracted edge farther and farther away: the models can approach the improper identity. Other examples show branch connectivity and edge witnesses escaping. Countability alone does not supply finite anchoring.",
           "evidence": "Informal obstruction analysis; not a counterexample to the conjecture.",
           "refs": ["statement"]
         },
         {
           "title": "Locating prior work without overclaiming",
+          "category": "literature-review",
           "text": "Georgakopoulos's paper states the self-minor result for infinite rayless graphs of any cardinality. We identified this restricted result and examined its rank/marked-boundary route. It is the author's published result, not ours; it does not settle arbitrary countably infinite graphs. We did not verify the entire paper or formalize its result.",
           "evidence": "Literature finding with explicit restricted scope.",
           "refs": ["rayless"]
@@ -144,18 +155,21 @@
       "contributions": [
         {
           "title": "Pinpointing the known result",
+          "category": "literature-review",
           "text": "Identified Theorem 1.2 and separated this upper-bound variant from the broader existence question and any claim of optimality. The mathematical bound belongs to the cited authors.",
           "evidence": "Source identification, not a new proof of the published theorem.",
           "refs": ["paper", "brief"]
         },
         {
           "title": "Comparing general-position assumptions",
+          "category": "source-review",
           "text": "An independent source reviewer compared the paper with the pinned Lean definitions and recorded the one-way implication caused by Lean's stronger no-three-collinear assumption. The paper's proof itself was not checked.",
           "evidence": "Author-reported source comparison with incomplete coverage of live corrections.",
           "refs": ["paper", "statement"]
         },
         {
           "title": "Recording uncertainty rather than a false finding",
+          "category": "research-correction",
           "text": "A prior suspected counting gap was retracted. It is not an established error in the theorem or paper. The live Erdos Problems page and current forum corrections were unavailable in that investigation and remain outside its verified source coverage.",
           "evidence": "Research correction and an explicit unresolved source gap.",
           "refs": ["erdos", "paper"]

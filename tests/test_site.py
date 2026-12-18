@@ -75,6 +75,11 @@ class SiteTests(unittest.TestCase):
         data["problems"][0]["contributions"][0]["refs"] = ["missing"]
         with self.assertRaisesRegex(ValueError, "Missing contribution evidence"):
             build.validate(data)
+        for category in (None, "invented"):
+            data = copy.deepcopy(self.data)
+            data["problems"][0]["contributions"][0]["category"] = category
+            with self.assertRaisesRegex(ValueError, "Invalid contribution category"):
+                build.validate(data)
 
     def test_untrusted_text_is_escaped_and_unsafe_links_fail(self):
         self.assertIn("&lt;script&gt;", build.shell("<script>", "", "2026-12-18", "home"))
@@ -118,6 +123,26 @@ class SiteTests(unittest.TestCase):
         self.assertIn('href="../diagrams/clique-procedure.html"', problem)
         self.assertIn('id="checker"', problem)
         self.assertIn("Local helper check is not H1 acceptance", problem)
+
+    def test_category_tags_and_filters_come_from_the_contribution_ledger(self):
+        for problem in self.data["problems"]:
+            categories = build.problem_categories(problem)
+            self.assertEqual(set(categories), {item["category"] for item in problem["contributions"]})
+            cards = build.cards([problem])
+            self.assertIn(f'data-categories="{" ".join(categories)}"', cards)
+            text = (build.ROOT / "docs" / "problems" / f'{problem["slug"]}.html').read_text(encoding="utf-8")
+            self.assertIn('data-item-label="contributions"', text)
+            self.assertIn('name="category"', text)
+            self.assertNotIn('name="state"', text)
+            for item in problem["contributions"]:
+                self.assertIn(f'data-categories="{item["category"]}"', text)
+            for category, label in build.CATEGORIES.items():
+                option = f'<option value="{category}">'
+                if category in categories:
+                    self.assertIn(option, text)
+                    self.assertIn(build.escape(label), cards)
+                else:
+                    self.assertNotIn(option, text)
 
 
 if __name__ == "__main__":

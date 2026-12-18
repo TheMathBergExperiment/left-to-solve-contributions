@@ -52,6 +52,17 @@ Main content remains static and accessible without JavaScript; source and
 verification qualifiers are not hidden by these controls. No package
 installation or frontend build dependency is required.
 
+Every contribution has a required `category`, selected from `build.py`'s
+`CATEGORIES`: `source-review`, `formal-checking`, `conditional-results`,
+`obstruction-analysis`, `literature-review`, or `research-correction`.
+These labels describe the contribution type, not its acceptance status.
+Problem cards aggregate contribution categories, and the category dropdown
+filters cards together with search and state. On an individual problem page,
+categories tag and filter individual contributions together with search;
+they do not hide the separate checker or bibliography sections. Category
+filter state is shareable by URL. Without JavaScript, all tags and content
+remain visible.
+
 ## On-demand page maintenance
 
 The enclosing workspace has a `contributions-page-updater` agent and an

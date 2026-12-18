@@ -1,22 +1,26 @@
 (function () {
   "use strict";
 
-  function matchesProblem(card, query, state) {
+  function matchesProblem(card, query, state, category = "all") {
     const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const content = card.search.toLocaleLowerCase();
-    return (state === "all" || card.status === state) && words.every(word => content.includes(word));
+    return (state === "all" || card.status === state) &&
+      (category === "all" || (card.categories || "").split(" ").includes(category)) &&
+      words.every(word => content.includes(word));
   }
 
-  function readFilters(search) {
+  function readFilters(search, categories = []) {
     const params = new URLSearchParams(search);
     const state = params.get("state");
     const query = params.get("q") || "";
     const validState = ["preparing", "paused", "accepted"].includes(state) ? state : "all";
+    const category = categories.includes(params.get("category")) ? params.get("category") : "all";
     const requestedView = params.get("view");
     return {
       query,
       state: validState,
-      view: requestedView === "board" ? "board" : requestedView === "list" || query || validState !== "all" ? "list" : "board"
+      category,
+      view: requestedView === "board" ? "board" : requestedView === "list" || query || validState !== "all" || category !== "all" ? "list" : "board"
     };
   }
 
@@ -29,8 +33,10 @@
     const controls = browser.querySelector("[data-filter-controls]");
     const query = controls.querySelector("[name=q]");
     const state = controls.querySelector("[name=state]");
+    const category = controls.querySelector("[name=category]");
+    const categories = [...category.options].map(option => option.value);
     const result = controls.querySelector("[data-result-count]");
-    const cards = [...browser.querySelectorAll(".problem-card")];
+    const cards = [...browser.querySelectorAll("[data-filter-item]")];
     const empty = browser.querySelector("[data-empty]");
     const views = [...browser.querySelectorAll("[data-view]")];
     const board = browser.querySelector("[data-board-view]");
@@ -40,10 +46,10 @@
     function update(save) {
       let count = 0;
       for (const card of cards) {
-        card.hidden = !matchesProblem(card.dataset, query.value, state.value);
+        card.hidden = !matchesProblem(card.dataset, query.value, state ? state.value : "all", category.value);
         if (!card.hidden) count++;
       }
-      result.textContent = `${count} of ${cards.length} problems shown`;
+      result.textContent = `${count} of ${cards.length} ${browser.dataset.itemLabel || "problems"} shown`;
       empty.hidden = count !== 0;
       if (board && list) {
         board.hidden = view !== "board";
@@ -52,7 +58,7 @@
       }
       if (save) {
         const url = new URL(location.href);
-        for (const [key, value] of [["q", query.value.trim()], ["state", state.value === "all" ? "" : state.value], ["view", board ? view : ""]]) {
+        for (const [key, value] of [["q", query.value.trim()], ["state", state && state.value !== "all" ? state.value : ""], ["category", category.value === "all" ? "" : category.value], ["view", board ? view : ""]]) {
           if (value) url.searchParams.set(key, value);
           else url.searchParams.delete(key);
         }
@@ -61,18 +67,21 @@
     }
 
     function restore() {
-      const filters = readFilters(location.search);
+      const filters = readFilters(location.search, categories);
       query.value = filters.query;
-      state.value = filters.state;
+      if (state) state.value = filters.state;
+      category.value = filters.category;
       view = filters.view;
       update(false);
     }
 
     query.addEventListener("input", () => update(true));
-    state.addEventListener("change", () => update(true));
+    if (state) state.addEventListener("change", () => update(true));
+    category.addEventListener("change", () => update(true));
     controls.querySelector("[data-reset]").addEventListener("click", () => {
       query.value = "";
-      state.value = "all";
+      if (state) state.value = "all";
+      category.value = "all";
       update(true);
       query.focus();
     });

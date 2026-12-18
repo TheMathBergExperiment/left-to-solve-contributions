@@ -32,6 +32,16 @@ list views can be selected, and native source details have a bulk toggle.
 Keep main content accessible without JavaScript, and do not hide source or
 verification qualifiers behind these controls.
 
+Every contribution requires a category from `build.py`'s `CATEGORIES`
+(`source-review`, `formal-checking`, `conditional-results`,
+`obstruction-analysis`, `literature-review`, or `research-correction`).
+Categories describe contribution type, never acceptance. Problem cards
+aggregate categories; their dropdown filters cards with search and state.
+Individual problem pages tag and filter contributions with search while
+leaving the separate checker and bibliography sections visible. Category
+filter state is shareable by URL, and without JavaScript all tags and content
+remain visible.
+
 The public site is manually updated. Publishing future changes needs
 explicit owner approval for the exact sanitized update. Never claim accepted
 proofs without separate fidelity, reasoning, checker/axiom and merge evidence.

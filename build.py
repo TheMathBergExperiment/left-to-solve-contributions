@@ -11,6 +11,14 @@ from diagrams import build_diagrams
 
 ROOT = Path(__file__).resolve().parent
 STATUS = {"preparing": "Preparing / working on", "paused": "Paused", "accepted": "Accepted proof"}
+CATEGORIES = {
+    "source-review": "Source review",
+    "formal-checking": "Formal checking & tooling",
+    "conditional-results": "Conditional results",
+    "obstruction-analysis": "Obstruction analysis",
+    "literature-review": "Literature review",
+    "research-correction": "Research corrections",
+}
 REPO = "https://github.com/TheMathBergExperiment/left-to-solve-contributions"
 UPSTREAM = "https://github.com/lefttosolve2/open-math-agents"
 
@@ -42,6 +50,8 @@ def validate(data):
         for source in sources.values():
             link(source["url"], source["label"])
         for item in problem["contributions"]:
+            if item.get("category") not in CATEGORIES:
+                raise ValueError(f"Invalid contribution category: {slug}")
             if not item["refs"] or any(key not in sources for key in item["refs"]):
                 raise ValueError(f"Missing contribution evidence: {slug}")
         if problem["status"] == "accepted":
@@ -89,12 +99,23 @@ def badge(problem):
 
 def cards(problems):
     return '<div class="problem-list">' + "".join(
-        f'<article class="problem-card" data-status="{p["status"]}" data-search="{escape(" ".join([p["title"], p["id"], p["area"], p["summary"]]), quote=True)}">{badge(p)}<p class="eyebrow">{escape(p["area"])}</p>'
+        f'<article class="problem-card" data-filter-item data-categories="{" ".join(problem_categories(p))}" data-status="{p["status"]}" data-search="{escape(" ".join([p["title"], p["id"], p["area"], p["summary"]]), quote=True)}">{badge(p)}<p class="eyebrow">{escape(p["area"])}</p>'
         f'<h3><a href="problems/{p["slug"]}.html">{escape(p["title"])}</a></h3>'
-        f'<p>{escape(p["summary"])}</p><code>{escape(p["id"])}</code>'
+        f'<p>{escape(p["summary"])}</p>{category_tags(problem_categories(p))}<code>{escape(p["id"])}</code>'
         f'<a class="card-link" href="problems/{p["slug"]}.html">Read contributions &amp; evidence <span aria-hidden="true">&rarr;</span></a></article>'
         for p in problems
     ) + "</div>"
+
+
+def problem_categories(problem):
+    used = {item["category"] for item in problem["contributions"]}
+    return [key for key in CATEGORIES if key in used]
+
+
+def category_tags(categories):
+    return '<p class="category-tags">' + "".join(
+        f'<span class="category-tag">{escape(CATEGORIES[key])}</span>' for key in categories
+    ) + "</p>"
 
 
 def figure(slug="end-to-end", caption="Intended method, not an execution log.", prefix=""):
@@ -114,12 +135,17 @@ def jump_links(items):
     ) + "</nav>"
 
 
-def filters():
-    return """<div class="filters" data-filter-controls hidden>
-<label>Find a problem<input type="search" name="q" placeholder="Title, topic or exact ID" autocomplete="off"></label>
-<label>Work state<select name="state"><option value="all">All states</option><option value="preparing">Preparing / working on</option><option value="paused">Paused</option><option value="accepted">Accepted proofs</option></select></label>
+def filters(categories=None, contributions=False):
+    options = "".join(f'<option value="{key}">{escape(CATEGORIES[key])}</option>' for key in (categories if categories is not None else CATEGORIES))
+    noun = "contributions" if contributions else "problems"
+    search_label = "Find a contribution" if contributions else "Find a problem"
+    placeholder = "Title, description or evidence" if contributions else "Title, topic or exact ID"
+    state = "" if contributions else '<label>Work state<select name="state"><option value="all">All states</option><option value="preparing">Preparing / working on</option><option value="paused">Paused</option><option value="accepted">Accepted proofs</option></select></label>'
+    return f"""<div class="filters" data-filter-controls hidden>
+<label>{search_label}<input type="search" name="q" placeholder="{placeholder}" autocomplete="off"></label>
+{state}<label>Contribution category<select name="category"><option value="all">All categories</option>{options}</select></label>
 <button type="button" data-reset>Reset</button><p data-result-count role="status" aria-live="polite"></p>
-</div><p data-empty hidden>No matching problems. Try another search or reset the filters.</p>"""
+</div><p data-empty hidden>No matching {noun}. Try another search or reset the filters.</p>"""
 
 
 def workflow():
@@ -204,10 +230,11 @@ def build():
             content += f'<section id="{key}"><h2>{title}</h2><p>{escape(p[key])}</p></section>'
         if p["slug"] == "iterated-clique-graphs":
             content += '<section><h2>Our procedure and its stopping point</h2>' + figure("clique-procedure", "Historical path, not a completed proof.", "../") + "</section>"
-        content += '<section id="contributions"><div class="section-heading"><h2>Our contributions</h2><button type="button" data-expand-sources hidden>Expand all source links</button></div><p>Author-reported research work. Source links below are public references, not receipts of formal acceptance.</p>'
+        content += '<section id="contributions" data-problem-browser data-item-label="contributions"><div class="section-heading"><h2>Our contributions</h2><button type="button" data-expand-sources hidden>Expand all source links</button></div><p>Author-reported research work. Source links below are public references, not receipts of formal acceptance. Category tags describe the type of work, not proof acceptance.</p>' + filters(problem_categories(p), contributions=True)
         for item in p["contributions"]:
             refs = " · ".join(link(sources[key]["url"], sources[key]["label"]) for key in item["refs"])
-            content += f'<article class="contribution"><h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p><p class="evidence">{escape(item["evidence"])}</p><details data-source-details><summary>Source links for this contribution</summary><p class="refs">{refs}</p></details></article>'
+            search = escape(" ".join([item["title"], item["text"], item["evidence"], CATEGORIES[item["category"]]]), quote=True)
+            content += f'<article class="contribution" data-filter-item data-categories="{item["category"]}" data-search="{search}">{category_tags([item["category"]])}<h3>{escape(item["title"])}</h3><p>{escape(item["text"])}</p><p class="evidence">{escape(item["evidence"])}</p><details data-source-details><summary>Source links for this contribution</summary><p class="refs">{refs}</p></details></article>'
         content += "</section>"
         for title, key in [("Independent review coverage", "reviews"), ("Checker and publication status", "checker"), ("Next step / stopping boundary", "next")]:
             content += f'<section class="boundary" id="{key}"><h2>{title}</h2><p>{escape(p[key])}</p></section>'

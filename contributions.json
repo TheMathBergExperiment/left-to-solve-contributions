@@ -41,9 +41,15 @@
           "refs": ["statement", "maximal", "verification"]
         },
         {
+          "title": "A conditional higher-dimensional observation",
+          "text": "An informal argument suggests that if K(G) itself is clique-Helly, the inclusion from the nerve of G's maximal cliques into the clique complex of K(G) induces an isomorphism on pi2 at each vertex. H1 instead permits a later Helly iterate and asks for a full homotopy equivalence; the conditional observation does not establish it.",
+          "evidence": "Author-reported narrow Gemini Neon review of the argument, not a kernel-checked lemma. A combinatorial smoke test considered all 32,768 labelled six-vertex graphs; among those with K(G) Helly, it checked two carrier witnesses on 840 tetrahedra with missing triangles, using one choice of extensions per triple. It did not prove or directly check the pi2 claim.",
+          "refs": ["paper", "reduction"]
+        },
+        {
           "title": "Identifying the remaining obstruction",
-          "text": "The triangle observation concerns a local boundary and fundamental-group relations, not all higher-dimensional homotopy. The octahedral graph illustrates why naive flag completion can change topology, but it is not eventually Helly and is therefore not a counterexample to H1. Higher-dimensional coherence under the eventual-Helly hypothesis remains unresolved.",
-          "evidence": "Research analysis, not a disproof or general construction.",
+          "text": "A proposed same-degree persistence principle for a tetrahedral boundary obstruction was refuted using the octahedral graph. This graph is not eventually Helly, so it is not an H1 counterexample. Higher-dimensional coherence and the case where a later, rather than first, iterate is Helly remain unresolved.",
+          "evidence": "Author-reported narrow Gemini Neon review and obstruction analysis; not a disproof of H1 or a general construction.",
           "refs": ["paper"]
         },
         {
@@ -53,9 +59,9 @@
           "refs": ["checker", "verification"]
         }
       ],
-      "reviews": "Source and strategy reviews and all ten bounded specialist investigations returned. The original broad skeptical review failed and remains missing; a narrow Gemini Neon helper code and dependency review is not a replacement. It used the reported audit result rather than running Lean independently. Effective reasoning effort was not independently measured.",
+      "reviews": "Source and strategy reviews and all ten bounded specialist investigations returned. The original broad skeptical review failed and remains missing; narrow Gemini Neon reviews of the helper, the conditional pi2 argument and the persistence objection are not replacements. The helper review used the reported audit result rather than running Lean independently. Effective reasoning effort was not independently measured.",
       "checker": "H1 remains unproved: its skeleton was rejected for sorry, with no H1 solution axiom verdict. The local helper passed Lean with propext, Classical.choice and Quot.sound; this is not exact H1 checker acceptance. No H1 proof submission or merge is documented.",
-      "next": "Independently challenge a concrete higher-dimensional argument and address the missing broad skeptical review. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
+      "next": "Investigate whether the conditional argument extends to a later Helly iterate and higher homotopy, and address the missing broad skeptical review. Recheck sources, competing work and the live protocol before taking a new lease. Preparation is a workstream label, not a claim that a worker is currently running.",
       "sources": [
         {"key": "paper", "label": "Islas-Gomez and Villarroel-Flores: original paper and conjecture", "url": "https://arxiv.org/html/2205.09237"},
         {"key": "brief", "label": "Live Left to Solve problem record (includes H1 and H2)", "url": "https://lefttosolve.com/api/problems/arxiv-2205.09237"},
